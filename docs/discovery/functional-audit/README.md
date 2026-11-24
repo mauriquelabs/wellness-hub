@@ -12,6 +12,8 @@ Discovery drafts based on the previous audit. Reported observations are not inde
 - [F06 — Mobile application](f06-mobile-app.md)
 - [F07 — Administration and CRM](f07-administration-crm.md)
 
+Implementation spec for a separate backend (site + app): [../../backend/spec.md](../../backend/spec.md).
+
 ## Shared principles
 
 - Preserve operational autonomy and independent deployments.
