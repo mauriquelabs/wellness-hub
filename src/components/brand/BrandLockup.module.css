@@ -16,7 +16,7 @@
 .type {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 0.12rem;
   width: max-content;
@@ -35,9 +35,20 @@
   height: auto;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 80rem) {
+  .lockup {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+  }
+
   .lotus {
     height: 2.65rem;
+  }
+
+  .type {
+    justify-self: center;
+    max-width: min(14rem, 100%);
   }
 
   .wordmark {
@@ -45,10 +56,6 @@
   }
 
   .lifestyle {
-    width: 10rem;
-  }
-
-  .type {
-    max-width: 14rem;
+    width: min(10rem, 100%);
   }
 }

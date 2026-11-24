@@ -19,6 +19,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-olive-deep);
 }
 
@@ -33,26 +34,75 @@
 
 .toggle {
   display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
   background: transparent;
-  border: 1px solid var(--color-olive);
-  border-radius: var(--radius-pill);
   color: var(--color-olive-deep);
-  font-family: var(--font-label);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.4rem 0.9rem;
+  cursor: pointer;
 }
 
-@media (max-width: 1100px) {
+.toggle:hover,
+.toggleOpen {
+  color: var(--color-ink);
+}
+
+.burger {
+  position: relative;
+  display: block;
+  width: 1.45rem;
+  height: 0.78rem;
+}
+
+.burger span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.burger span:nth-child(1) {
+  top: 0;
+}
+
+.burger span:nth-child(2) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.burger span:nth-child(3) {
+  bottom: 0;
+}
+
+.toggleOpen .burger span:nth-child(1) {
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.toggleOpen .burger span:nth-child(2) {
+  opacity: 0;
+}
+
+.toggleOpen .burger span:nth-child(3) {
+  bottom: 50%;
+  transform: translateY(50%) rotate(-45deg);
+}
+
+@media (max-width: 80rem) {
   .toggle {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .list {
     display: none;
     position: absolute;
+    z-index: 2;
     top: 100%;
     right: 0;
     left: 0;
@@ -71,5 +121,11 @@
     display: block;
     padding: 0.65rem 0;
     font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burger span {
+    transition: none;
   }
 }

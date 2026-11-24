@@ -13,13 +13,18 @@ export function SiteNav({ items }: { items: NavItem[] }) {
   return (
     <nav className={styles.nav} aria-label="Primary">
       <button
-        className={styles.toggle}
+        className={`${styles.toggle} ${open ? styles.toggleOpen : ""}`}
         type="button"
         aria-expanded={open}
         aria-controls="primary-nav"
+        aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((value) => !value)}
       >
-        Menu
+        <span className={styles.burger} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
       <ul className={`${styles.list} ${open ? styles.open : ""}`} id="primary-nav">
         {items.map((item) => {

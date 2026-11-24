@@ -8,6 +8,7 @@
 }
 
 .inner {
+  position: relative;
   width: min(100% - 2rem, var(--width-wide));
   min-height: var(--header-height);
   margin-inline: auto;
@@ -24,4 +25,17 @@
   flex-shrink: 0;
   min-width: 0;
   color: inherit;
+}
+
+@media (max-width: 80rem) {
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+  }
+
+  .brand {
+    width: 100%;
+    min-width: 0;
+  }
 }
