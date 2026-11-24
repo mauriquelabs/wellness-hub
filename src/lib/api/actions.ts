@@ -2,11 +2,10 @@
 
 import { apiPost, formatApiError, getApiUrl } from "./client";
 import type {
-  CreateRegistrationRequest,
-  EnquiryRequest,
+  EnquiryCreate,
   EnquiryTopic,
   NewsletterRequest,
-  Registration,
+  RegistrationCreate,
 } from "./types";
 
 export type FormState =
@@ -40,7 +39,7 @@ export async function subscribeNewsletter(
     email,
     source: "homepage_form",
   };
-  const result = await apiPost<{ subscribed: boolean }>("/newsletter", payload);
+  const result = await apiPost<{ subscribed: boolean }>("/v1/newsletter", payload);
   if (!result) return { status: "success", message: LOCAL_SUCCESS };
   if (result.ok) return { status: "success", message: LOCAL_SUCCESS };
   return { status: "error", message: formatApiError(result) };
@@ -56,16 +55,16 @@ export async function submitEnquiry(
   const topicValue = readString(formData, "topic");
   const body = readString(formData, "body");
 
-  if (!name || !email || !TOPICS.has(topicValue as EnquiryTopic) || body.length < 10) {
+  if (!name || !email || !TOPICS.has(topicValue as EnquiryTopic) || !body) {
     return {
       status: "error",
-      message: "Please complete the form with a message of at least 10 characters.",
+      message: "Please complete the form with a message.",
     };
   }
 
   if (!getApiUrl()) return { status: "success", message: LOCAL_SUCCESS };
 
-  const payload: EnquiryRequest = {
+  const payload: EnquiryCreate = {
     name,
     email,
     phone: phone || null,
@@ -73,7 +72,7 @@ export async function submitEnquiry(
     body,
   };
   const result = await apiPost<{ id: string; created_at: string }>(
-    "/enquiries",
+    "/v1/enquiries",
     payload,
   );
   if (!result) return { status: "success", message: LOCAL_SUCCESS };
@@ -81,11 +80,22 @@ export async function submitEnquiry(
   return { status: "error", message: formatApiError(result) };
 }
 
-function registrationMessage(status: Registration["status"]): string {
+function registrationMessage(status: string): string {
   if (status === "pending_payment") {
     return "Your ticket is reserved. Payment will open here when checkout is ready.";
   }
   return "You're registered. We'll be in touch with the details.";
+}
+
+function registrationStatus(data: unknown, kind: string): string {
+  if (data && typeof data === "object") {
+    const record = data as { status?: unknown; data?: { status?: unknown } };
+    if (typeof record.status === "string") return record.status;
+    if (record.data && typeof record.data.status === "string") {
+      return record.data.status;
+    }
+  }
+  return kind === "paid_ticket" ? "pending_payment" : "confirmed";
 }
 
 export async function createRegistration(
@@ -110,7 +120,9 @@ export async function createRegistration(
   if (!getApiUrl()) {
     return {
       status: "success",
-      message: registrationMessage(kind === "paid_ticket" ? "pending_payment" : "confirmed"),
+      message: registrationMessage(
+        kind === "paid_ticket" ? "pending_payment" : "confirmed",
+      ),
     };
   }
 
@@ -118,14 +130,15 @@ export async function createRegistration(
     return { status: "error", message: "Missing registration key. Refresh and try again." };
   }
 
-  const payload: CreateRegistrationRequest = {
+  const payload: RegistrationCreate = {
     name,
     email,
     ticket_type_id: kind === "paid_ticket" ? ticketTypeId : null,
+    source: "site",
   };
 
-  const result = await apiPost<Registration>(
-    `/events/${eventId}/registrations`,
+  const result = await apiPost<unknown>(
+    `/v1/events/${eventId}/registrations`,
     payload,
     { "Idempotency-Key": idempotencyKey },
   );
@@ -134,7 +147,10 @@ export async function createRegistration(
     return { status: "success", message: registrationMessage("confirmed") };
   }
   if (result.ok) {
-    return { status: "success", message: registrationMessage(result.data.status) };
+    return {
+      status: "success",
+      message: registrationMessage(registrationStatus(result.data, kind)),
+    };
   }
   return { status: "error", message: formatApiError(result) };
 }

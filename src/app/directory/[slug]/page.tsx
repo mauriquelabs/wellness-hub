@@ -53,6 +53,8 @@ async function ListingDetail({
   }
 
   const listing = result.data;
+  const categories = listing.categories ?? [];
+  const media = listing.media ?? [];
 
   return (
     <CataloguePage title={listing.name} lede={listing.summary}>
@@ -69,9 +71,9 @@ async function ListingDetail({
           {listing.featured ? " · Featured" : ""}
         </p>
         <p>{listing.locality}</p>
-        {listing.categories.length > 0 ? (
+        {categories.length > 0 ? (
           <p className={catalogue.cardMeta}>
-            {listing.categories.map((category) => category.name).join(" · ")}
+            {categories.map((category) => category.name).join(" · ")}
           </p>
         ) : null}
         <div className={catalogue.body}>
@@ -88,9 +90,9 @@ async function ListingDetail({
             </a>
           ) : null}
         </div>
-        {listing.media.length > 0 ? (
+        {media.length > 0 ? (
           <div className={catalogue.mediaGrid}>
-            {listing.media.map((asset) =>
+            {media.map((asset) =>
               asset.kind === "image" ? (
                 <CoverImage key={asset.id} src={asset.url} alt={asset.alt} />
               ) : (

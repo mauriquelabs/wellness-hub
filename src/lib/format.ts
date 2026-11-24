@@ -1,6 +1,7 @@
 const DUBLIN = "Europe/Dublin";
 
-export function formatEventDate(iso: string): string {
+export function formatEventDate(iso: string | null | undefined): string {
+  if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-US", {
@@ -11,7 +12,8 @@ export function formatEventDate(iso: string): string {
   }).format(date);
 }
 
-export function formatEventDateTime(iso: string): string {
+export function formatEventDateTime(iso: string | null | undefined): string {
+  if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-IE", {

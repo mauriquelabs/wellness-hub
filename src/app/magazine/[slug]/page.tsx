@@ -70,7 +70,9 @@ async function ArticleDetail({
         />
       ) : null}
       <div className={catalogue.detail}>
-        <p className={catalogue.meta}>{formatEventDateTime(article.published_at)}</p>
+        {article.published_at ? (
+          <p className={catalogue.meta}>{formatEventDateTime(article.published_at)}</p>
+        ) : null}
         <p className={catalogue.cardMeta}>{article.author_name}</p>
         {article.tags.length > 0 ? (
           <p className={catalogue.tags}>

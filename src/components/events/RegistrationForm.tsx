@@ -2,7 +2,7 @@
 
 import { ActionForm, Field, IdempotencyKeyField, SelectField } from "@/components/forms/ActionForm";
 import { createRegistration } from "@/lib/api/actions";
-import type { EventKind, TicketType } from "@/lib/api/types";
+import type { EventKind, TicketTypeRead } from "@/lib/api/types";
 import { formatEuroFromCents } from "@/lib/format";
 
 export function RegistrationForm({
@@ -12,7 +12,7 @@ export function RegistrationForm({
 }: {
   eventId: string;
   kind: EventKind;
-  ticketTypes: TicketType[];
+  ticketTypes: TicketTypeRead[];
 }) {
   const paid = kind === "paid_ticket";
   const submit = paid ? "Reserve ticket" : "RSVP";

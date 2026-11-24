@@ -103,12 +103,18 @@ async function Partners() {
   const logos: Logo[] = partners
     ? [...partners]
         .sort((a, b) => a.sort_order - b.sort_order)
-        .map((partner) => ({
-          name: partner.name,
-          src: partner.logo.url,
-          href: partner.url,
-          remote: true,
-        }))
+        .flatMap((partner) => {
+          const src = partner.logo?.url;
+          if (!src) return [];
+          return [
+            {
+              name: partner.name,
+              src,
+              href: partner.url,
+              remote: true,
+            },
+          ];
+        })
     : home.partners.items;
 
   if (logos.length === 0) {

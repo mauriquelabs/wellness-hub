@@ -1,18 +1,15 @@
 import { cacheLife } from "next/cache";
 import { apiGet, getApiUrl } from "./client";
 import type {
-  ArticleDetail,
-  ArticleSummary,
-  Category,
+  ArticleRead,
   CategoryKind,
+  CategoryRead,
   CursorPage,
-  EventDetail,
-  EventSummary,
-  ListingDetail,
+  EventRead,
   ListingKind,
-  ListingSummary,
-  Partner,
-  Plan,
+  ListingRead,
+  PartnerRead,
+  PlanRead,
   ResourceResult,
 } from "./types";
 
@@ -103,13 +100,13 @@ async function readResource<T>(
 async function cachedEvents(baseUrl: string, query: EventsQuery) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readCursorPage<EventSummary>(baseUrl, "/events", query);
+  return readCursorPage<EventRead>(baseUrl, "/v1/events", query);
 }
 
 async function cachedUpcomingEvents(baseUrl: string, limit: number) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readCursorPage<EventSummary>(baseUrl, "/events", {
+  return readCursorPage<EventRead>(baseUrl, "/v1/events", {
     from: new Date().toISOString(),
     limit,
   });
@@ -118,54 +115,54 @@ async function cachedUpcomingEvents(baseUrl: string, limit: number) {
 async function cachedEvent(baseUrl: string, slug: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readResource<EventDetail>(baseUrl, `/events/${slug}`);
+  return readResource<EventRead>(baseUrl, `/v1/events/${slug}`);
 }
 
 async function cachedCategories(baseUrl: string, kind?: CategoryKind) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readDataArray<Category>(baseUrl, "/categories", { kind });
+  return readDataArray<CategoryRead>(baseUrl, "/v1/categories", { kind });
 }
 
 async function cachedListings(baseUrl: string, query: ListingsQuery) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readCursorPage<ListingSummary>(baseUrl, "/listings", query);
+  return readCursorPage<ListingRead>(baseUrl, "/v1/listings", query);
 }
 
 async function cachedListing(baseUrl: string, slug: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readResource<ListingDetail>(baseUrl, `/listings/${slug}`);
+  return readResource<ListingRead>(baseUrl, `/v1/listings/${slug}`);
 }
 
 async function cachedPlans(baseUrl: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readDataArray<Plan>(baseUrl, "/plans");
+  return readDataArray<PlanRead>(baseUrl, "/v1/plans");
 }
 
 async function cachedArticles(baseUrl: string, query: ArticlesQuery) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readCursorPage<ArticleSummary>(baseUrl, "/articles", query);
+  return readCursorPage<ArticleRead>(baseUrl, "/v1/articles", query);
 }
 
 async function cachedArticle(baseUrl: string, slug: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readResource<ArticleDetail>(baseUrl, `/articles/${slug}`);
+  return readResource<ArticleRead>(baseUrl, `/v1/articles/${slug}`);
 }
 
 async function cachedPartners(baseUrl: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readDataArray<Partner>(baseUrl, "/partners");
+  return readDataArray<PartnerRead>(baseUrl, "/v1/partners");
 }
 
 export async function listEvents(
   query: EventsQuery = {},
-): Promise<CursorPage<EventSummary> | null> {
+): Promise<CursorPage<EventRead> | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedEvents(baseUrl, query);
@@ -173,13 +170,13 @@ export async function listEvents(
 
 export async function listUpcomingEvents(
   limit = 4,
-): Promise<CursorPage<EventSummary> | null> {
+): Promise<CursorPage<EventRead> | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedUpcomingEvents(baseUrl, limit);
 }
 
-export async function getEvent(slug: string): Promise<ResourceResult<EventDetail>> {
+export async function getEvent(slug: string): Promise<ResourceResult<EventRead>> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return { status: "unavailable" };
   return cachedEvent(baseUrl, slug);
@@ -187,7 +184,7 @@ export async function getEvent(slug: string): Promise<ResourceResult<EventDetail
 
 export async function listCategories(
   kind?: CategoryKind,
-): Promise<Category[] | null> {
+): Promise<CategoryRead[] | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedCategories(baseUrl, kind);
@@ -195,7 +192,7 @@ export async function listCategories(
 
 export async function listListings(
   query: ListingsQuery = {},
-): Promise<CursorPage<ListingSummary> | null> {
+): Promise<CursorPage<ListingRead> | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedListings(baseUrl, query);
@@ -203,13 +200,13 @@ export async function listListings(
 
 export async function getListing(
   slug: string,
-): Promise<ResourceResult<ListingDetail>> {
+): Promise<ResourceResult<ListingRead>> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return { status: "unavailable" };
   return cachedListing(baseUrl, slug);
 }
 
-export async function listPlans(): Promise<Plan[] | null> {
+export async function listPlans(): Promise<PlanRead[] | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedPlans(baseUrl);
@@ -217,7 +214,7 @@ export async function listPlans(): Promise<Plan[] | null> {
 
 export async function listArticles(
   query: ArticlesQuery = {},
-): Promise<CursorPage<ArticleSummary> | null> {
+): Promise<CursorPage<ArticleRead> | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedArticles(baseUrl, query);
@@ -225,13 +222,13 @@ export async function listArticles(
 
 export async function getArticle(
   slug: string,
-): Promise<ResourceResult<ArticleDetail>> {
+): Promise<ResourceResult<ArticleRead>> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return { status: "unavailable" };
   return cachedArticle(baseUrl, slug);
 }
 
-export async function listPartners(): Promise<Partner[] | null> {
+export async function listPartners(): Promise<PartnerRead[] | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
   return cachedPartners(baseUrl);

@@ -34,7 +34,7 @@ export function ContactForm() {
         maxLength={40}
       />
       <SelectField label="Topic" name="topic" required options={topics} />
-      <TextAreaField label="Message" name="body" required minLength={10} maxLength={4000} />
+      <TextAreaField label="Message" name="body" required minLength={1} maxLength={4000} />
     </ActionForm>
   );
 }

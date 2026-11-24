@@ -1,31 +1,26 @@
 import type { components } from "./schema";
 
-export type EventSummary = components["schemas"]["EventSummary"];
-export type EventDetail = components["schemas"]["EventDetail"];
-export type Registration = components["schemas"]["Registration"];
-export type CreateRegistrationRequest =
-  components["schemas"]["CreateRegistrationRequest"];
-export type Category = components["schemas"]["Category"];
-export type ListingSummary = components["schemas"]["ListingSummary"];
-export type ListingDetail = components["schemas"]["ListingDetail"];
-export type Plan = components["schemas"]["Plan"];
-export type ArticleSummary = components["schemas"]["ArticleSummary"];
-export type ArticleDetail = components["schemas"]["ArticleDetail"];
-export type Partner = components["schemas"]["Partner"];
-export type TicketType = components["schemas"]["TicketType"];
-export type MediaAsset = components["schemas"]["MediaAsset"];
-export type CursorMeta = components["schemas"]["CursorMeta"];
-export type ErrorResponse = components["schemas"]["ErrorResponse"];
+export type EventRead = components["schemas"]["EventRead"];
+export type ListingRead = components["schemas"]["ListingRead"];
+export type ArticleRead = components["schemas"]["ArticleRead"];
+export type CategoryRead = components["schemas"]["CategoryRead"];
+export type PlanRead = components["schemas"]["PlanRead"];
+export type PartnerRead = components["schemas"]["PartnerRead"];
+export type TicketTypeRead = components["schemas"]["TicketTypeRead"];
+export type MediaRead = components["schemas"]["MediaRead"];
+export type PageMeta = components["schemas"]["PageMeta"];
+export type RegistrationCreate = components["schemas"]["RegistrationCreate"];
+export type RegistrationRead = components["schemas"]["RegistrationRead"];
+export type EnquiryCreate = components["schemas"]["EnquiryCreate"];
 export type NewsletterRequest = components["schemas"]["NewsletterRequest"];
-export type EnquiryRequest = components["schemas"]["EnquiryRequest"];
-export type EnquiryTopic = EnquiryRequest["topic"];
-export type EventKind = EventSummary["kind"];
-export type ListingKind = ListingSummary["kind"];
-export type CategoryKind = Category["kind"];
+export type EnquiryTopic = EnquiryCreate["topic"];
+export type EventKind = EventRead["kind"];
+export type ListingKind = "practitioner" | "business";
+export type CategoryKind = "practice" | "business" | "both";
 
 export type CursorPage<T> = {
   data: T[];
-  meta: CursorMeta;
+  meta: PageMeta;
 };
 
 export type ResourceResult<T> =
@@ -35,4 +30,4 @@ export type ResourceResult<T> =
 
 export type ApiWriteResult<T> =
   | { ok: true; data: T }
-  | { ok: false; status: number; error: ErrorResponse | null };
+  | { ok: false; status: number; body: unknown };

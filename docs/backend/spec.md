@@ -295,11 +295,11 @@ Auth: `Authorization: Bearer` for members, practitioners, operators. Public GETs
 
 Pagination: opaque `cursor` plus `limit` (1–50, default 20). List responses include `meta.next_cursor` and `meta.has_more`.
 
-Errors: `{ error: { code, message, request_id, details? } }` with `code` one of `VALIDATION_ERROR`, `NOT_FOUND`, `CAPACITY_EXCEEDED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
+Errors: FastAPI validation uses `{ detail: [{ loc, msg, type }] }` (`HTTPValidationError`). Other failures typically use `{ detail: string }`. Clients should read `detail` (string or array of `msg`) and treat HTTP 409 as capacity exceeded.
 
-Idempotency: `Idempotency-Key` (UUIDv4) is required on `POST /v1/events/{id}/registrations`. Other public POSTs in this slice do not require it.
+Idempotency: `Idempotency-Key` (UUIDv4) is required on `POST /v1/events/{event_id}/registrations`. Other public POSTs in this slice do not require it.
 
-Local Prism mock: `http://localhost:4010` (path keys at the origin). Production: `https://api.thewellnesshubireland.com/v1`.
+Local Prism mock: `http://localhost:4010` (path keys include `/v1`). Production origin: `https://api.thewellnesshubireland.com`. This site’s `API_URL` is the origin; a trailing `/v1` is stripped so both forms work.
 
 ```bash
 npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010
@@ -312,7 +312,7 @@ npx openapi-typescript docs/openapi.yaml -o src/lib/api/schema.d.ts
 | --- | --- | --- |
 | GET | `/v1/events` | query: `from`, `to`, `membership_offer`, `cursor`, `limit` |
 | GET | `/v1/events/{slug}` | |
-| POST | `/v1/events/{id}/registrations` | RSVP / ticket hold; `Idempotency-Key` required |
+| POST | `/v1/events/{event_id}/registrations` | RSVP / ticket hold; `Idempotency-Key` required |
 | GET | `/v1/categories` | query: `kind` (`practice` \| `business` \| `both`) |
 | GET | `/v1/listings` | query: `kind`, `category`, `featured`, `cursor`, `limit` |
 | GET | `/v1/listings/{slug}` | |
@@ -411,7 +411,7 @@ Build the backend repo so the **site can switch off hardcoded `src/content` one 
 
 B1–B3 are enough to start feeding this site. B4–B6 are the app.
 
-This site calls the B1–B3 contract when server-only `API_URL` is set (for example `http://localhost:4010` against Prism, or `https://api.thewellnesshubireland.com/v1` in production). Static `src/content` remains the fallback when it is unset or a catalogue request fails.
+This site calls the B1–B3 contract when server-only `API_URL` is set (for example `http://localhost:4010` against Prism, or `https://api.thewellnesshubireland.com` in production). Static `src/content` remains the fallback when it is unset or a catalogue request fails.
 
 ## 13. Open decisions
 
@@ -431,10 +431,10 @@ Resolve these in the backend project; do not block B0–B3 on them.
 
 Separate GitHub repository, e.g. `greystones-and-beyond-api`. The public B1–B3 contract lives in this site at [`docs/openapi.yaml`](../openapi.yaml). The frontend depends on the API only via server-side `API_URL` when a slice goes live.
 
-| Environment | Base URL |
+| Environment | Base URL (`API_URL`) |
 | --- | --- |
-| Local Prism mock | `http://localhost:4010` (Prism binds OpenAPI path keys to the listen origin) |
-| Production | `https://api.thewellnesshubireland.com/v1` |
+| Local Prism mock | `http://localhost:4010` (Prism binds OpenAPI path keys, including `/v1`, to the listen origin) |
+| Production | `https://api.thewellnesshubireland.com` |
 
 A boring, sufficient stack:
 

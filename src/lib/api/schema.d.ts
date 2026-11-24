@@ -4,83 +4,15 @@
  */
 
 export interface paths {
-    "/events": {
+    "/v1/health": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List published events */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Filter events starting at or after this UTC timestamp */
-                    from?: string;
-                    /** @description Filter events starting before this UTC timestamp */
-                    to?: string;
-                    /** @description Filter events with a member offer badge */
-                    membership_offer?: boolean;
-                    /** @description Opaque pagination cursor from previous response `meta.next_cursor` */
-                    cursor?: components["parameters"]["CursorParam"];
-                    limit?: components["parameters"]["LimitParam"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated list of published events */
-                200: {
-                    headers: {
-                        "Cache-Control"?: string;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "a1b2c3d4-e5f6-4789-8012-3456789abcde",
-                         *           "slug": "free-festive-pilates-community-gathering",
-                         *           "title": "Free Festive Pilates & Community Gathering",
-                         *           "summary": "An uplifting mat Pilates session followed by herbal tea and community connection.",
-                         *           "cover_image": {
-                         *             "id": "11111111-2222-3333-4444-555555555555",
-                         *             "url": "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg",
-                         *             "alt": "Group mat pilates session in Greystones",
-                         *             "width": 1200,
-                         *             "height": 800,
-                         *             "kind": "image"
-                         *           },
-                         *           "starts_at": "2026-12-06T10:30:00Z",
-                         *           "ends_at": "2026-12-06T12:00:00Z",
-                         *           "kind": "free_rsvp",
-                         *           "membership_offer": false,
-                         *           "spots_remaining": 14,
-                         *           "venue": {
-                         *             "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                         *             "name": "Newtownmountkennedy Community Centre",
-                         *             "address": "Main Street, Newtownmountkennedy",
-                         *             "locality": "Newtownmountkennedy"
-                         *           }
-                         *         }
-                         *       ],
-                         *       "meta": {
-                         *         "next_cursor": null,
-                         *         "has_more": false
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["EventSummary"][];
-                            meta: components["schemas"]["CursorMeta"];
-                        };
-                    };
-                };
-            };
-        };
+        /** Health */
+        get: operations["health_v1_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -89,87 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/events/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single published event by slug */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: components["parameters"]["SlugParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Event details including ticket types */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "id": "a1b2c3d4-e5f6-4789-8012-3456789abcde",
-                         *         "slug": "free-festive-pilates-community-gathering",
-                         *         "title": "Free Festive Pilates & Community Gathering",
-                         *         "summary": "An uplifting mat Pilates session followed by herbal tea and community connection.",
-                         *         "cover_image": {
-                         *           "id": "11111111-2222-3333-4444-555555555555",
-                         *           "url": "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg",
-                         *           "alt": "Group mat pilates session in Greystones",
-                         *           "width": 1200,
-                         *           "height": 800,
-                         *           "kind": "image"
-                         *         },
-                         *         "starts_at": "2026-12-06T10:30:00Z",
-                         *         "ends_at": "2026-12-06T12:00:00Z",
-                         *         "kind": "free_rsvp",
-                         *         "membership_offer": false,
-                         *         "spots_remaining": 14,
-                         *         "venue": {
-                         *           "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                         *           "name": "Newtownmountkennedy Community Centre",
-                         *           "address": "Main Street, Newtownmountkennedy",
-                         *           "locality": "Newtownmountkennedy"
-                         *         },
-                         *         "description": "An uplifting mat Pilates session followed by herbal tea and community connection.",
-                         *         "ticket_types": [
-                         *           {
-                         *             "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-                         *             "name": "General Admission",
-                         *             "price_cents": 2500,
-                         *             "currency": "EUR",
-                         *             "spots_remaining": 8
-                         *           }
-                         *         ]
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["EventDetail"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/events/{id}/registrations": {
+    "/v1/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -178,119 +30,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit a free RSVP or reserve a paid event ticket */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Client-generated UUIDv4 to safely retry mutations without duplicate side effects */
-                    "Idempotency-Key": components["parameters"]["IdempotencyKeyHeader"];
-                };
-                path: {
-                    id: components["parameters"]["IdParam"];
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateRegistrationRequest"];
-                };
-            };
-            responses: {
-                /** @description Registration created (`confirmed` for free_rsvp, `pending_payment` for paid_ticket) */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "id": "6ba7b814-9dad-11d1-80b4-00c04fd430c8",
-                         *         "event_id": "a1b2c3d4-e5f6-4789-8012-3456789abcde",
-                         *         "ticket_type_id": null,
-                         *         "status": "confirmed",
-                         *         "created_at": "2026-11-24T12:00:00Z"
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["Registration"];
-                        };
-                    };
-                };
-                400: components["responses"]["ValidationError"];
-                404: components["responses"]["NotFound"];
-                /** @description Event or ticket type capacity exceeded */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "error": {
-                         *         "code": "CAPACITY_EXCEEDED",
-                         *         "message": "This event has reached full capacity.",
-                         *         "request_id": "req_01j9x8k2m4n5"
-                         *       }
-                         *     }
-                         */
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
+        /** Login */
+        post: operations["login_v1_auth_login_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/categories": {
+    "/v1/me": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List directory categories */
-        get: {
-            parameters: {
-                query?: {
-                    kind?: "practice" | "business" | "both";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description List of directory categories */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                         *           "name": "Pilates & Movement",
-                         *           "slug": "pilates-movement",
-                         *           "kind": "practice"
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["Category"][];
-                        };
-                    };
-                };
-            };
-        };
+        /** Me */
+        get: operations["me_v1_me_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -299,73 +55,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/listings": {
+    "/v1/events": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List published practitioners and local businesses */
-        get: {
-            parameters: {
-                query?: {
-                    kind?: "practitioner" | "business";
-                    /** @description Filter by category slug */
-                    category?: string;
-                    featured?: boolean;
-                    /** @description Opaque pagination cursor from previous response `meta.next_cursor` */
-                    cursor?: components["parameters"]["CursorParam"];
-                    limit?: components["parameters"]["LimitParam"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated directory listings */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                         *           "kind": "practitioner",
-                         *           "name": "Repower Pilates & Strength",
-                         *           "slug": "repower-pilates-strength",
-                         *           "summary": "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones.",
-                         *           "locality": "Greystones",
-                         *           "featured": true,
-                         *           "cover_image": null,
-                         *           "categories": [
-                         *             {
-                         *               "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                         *               "name": "Pilates & Movement",
-                         *               "slug": "pilates-movement",
-                         *               "kind": "practice"
-                         *             }
-                         *           ]
-                         *         }
-                         *       ],
-                         *       "meta": {
-                         *         "next_cursor": null,
-                         *         "has_more": false
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["ListingSummary"][];
-                            meta: components["schemas"]["CursorMeta"];
-                        };
-                    };
-                };
-            };
-        };
+        /** List Events */
+        get: operations["list_events_v1_events_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -374,75 +72,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/listings/{slug}": {
+    "/v1/events/{slug}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get full profile of a published practitioner or business */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: components["parameters"]["SlugParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Full directory listing profile */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                         *         "kind": "practitioner",
-                         *         "name": "Repower Pilates & Strength",
-                         *         "slug": "repower-pilates-strength",
-                         *         "summary": "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones.",
-                         *         "locality": "Greystones",
-                         *         "featured": true,
-                         *         "cover_image": null,
-                         *         "categories": [
-                         *           {
-                         *             "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                         *             "name": "Pilates & Movement",
-                         *             "slug": "pilates-movement",
-                         *             "kind": "practice"
-                         *           }
-                         *         ],
-                         *         "description": "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones.",
-                         *         "phone": "+353 87 123 4567",
-                         *         "email": "hello@repowerpilates.ie",
-                         *         "website": "https://repowerpilates.ie",
-                         *         "media": [
-                         *           {
-                         *             "id": "11111111-2222-3333-4444-555555555555",
-                         *             "url": "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg",
-                         *             "alt": "Group mat pilates session in Greystones",
-                         *             "width": 1200,
-                         *             "height": 800,
-                         *             "kind": "image"
-                         *           }
-                         *         ]
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["ListingDetail"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
+        /** Get Event */
+        get: operations["get_event_v1_events__slug__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -451,262 +89,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List published membership plans for /pass */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Catalogue of active membership plans */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-                         *           "code": "wellness_pass",
-                         *           "name": "Greystones & Beyond Wellness Pass",
-                         *           "interval": "year",
-                         *           "price_cents": 9900,
-                         *           "currency": "EUR",
-                         *           "benefit_copy": [
-                         *             "Exclusive member rates on local classes and workshops",
-                         *             "Priority access to community gatherings",
-                         *             "Digital membership card in the Greystones & Beyond app"
-                         *           ],
-                         *           "entitlements": [
-                         *             {
-                         *               "code": "member_rates",
-                         *               "description": "Member pricing on eligible sessions"
-                         *             },
-                         *             {
-                         *               "code": "event_offers",
-                         *               "description": "Access to members-only event tickets"
-                         *             }
-                         *           ]
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["Plan"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/articles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List published magazine articles */
-        get: {
-            parameters: {
-                query?: {
-                    tag?: string;
-                    /** @description Opaque pagination cursor from previous response `meta.next_cursor` */
-                    cursor?: components["parameters"]["CursorParam"];
-                    limit?: components["parameters"]["LimitParam"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Paginated magazine articles */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-                         *           "slug": "cold-water-dipping-greystones-cove",
-                         *           "title": "Morning Rituals at The Cove: Cold Water & Community",
-                         *           "excerpt": "Why dozens of Greystones locals gather at sunrise before work every Tuesday.",
-                         *           "cover_image": null,
-                         *           "author_name": "Greystones Wellness Editorial",
-                         *           "published_at": "2026-11-10T08:00:00Z",
-                         *           "tags": [
-                         *             "sea-swimming",
-                         *             "community",
-                         *             "greystones"
-                         *           ]
-                         *         }
-                         *       ],
-                         *       "meta": {
-                         *         "next_cursor": null,
-                         *         "has_more": false
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["ArticleSummary"][];
-                            meta: components["schemas"]["CursorMeta"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/articles/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single published magazine article */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: components["parameters"]["SlugParam"];
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Full magazine article */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-                         *         "slug": "cold-water-dipping-greystones-cove",
-                         *         "title": "Morning Rituals at The Cove: Cold Water & Community",
-                         *         "excerpt": "Why dozens of Greystones locals gather at sunrise before work every Tuesday.",
-                         *         "cover_image": null,
-                         *         "author_name": "Greystones Wellness Editorial",
-                         *         "published_at": "2026-11-10T08:00:00Z",
-                         *         "tags": [
-                         *           "sea-swimming",
-                         *           "community",
-                         *           "greystones"
-                         *         ],
-                         *         "body": "Why dozens of Greystones locals gather at sunrise before work every Tuesday.",
-                         *         "seo_title": null,
-                         *         "seo_description": null
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["ArticleDetail"];
-                        };
-                    };
-                };
-                404: components["responses"]["NotFound"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/partners": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List published community partners (ordered by sort_order) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Partner logos and links for homepage */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": [
-                         *         {
-                         *           "id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8",
-                         *           "name": "The Irish Times — Featured",
-                         *           "logo": {
-                         *             "id": "22222222-3333-4444-5555-666666666666",
-                         *             "url": "https://cdn.thewellnesshubireland.com/partners/irish-times.svg",
-                         *             "alt": "The Irish Times logo",
-                         *             "width": 240,
-                         *             "height": 60,
-                         *             "kind": "image"
-                         *           },
-                         *           "url": "https://www.irishtimes.com/health/your-wellness/2025/05/12/people-felt-lonely-and-without-support-the-wellness-hub-brings-everyone-together/",
-                         *           "sort_order": 1
-                         *         }
-                         *       ]
-                         *     }
-                         */
-                        "application/json": {
-                            data: components["schemas"]["Partner"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/newsletter": {
+    "/v1/events/{event_id}/registrations": {
         parameters: {
             query?: never;
             header?: never;
@@ -715,51 +98,134 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Subscribe an email address to the Greystones & Beyond newsletter */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["NewsletterRequest"];
-                };
-            };
-            responses: {
-                /** @description Subscribed (or already subscribed—idempotent by email) */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "subscribed": true
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: {
-                                /** @example true */
-                                subscribed: boolean;
-                            };
-                        };
-                    };
-                };
-                400: components["responses"]["ValidationError"];
-            };
-        };
+        /** Register */
+        post: operations["register_v1_events__event_id__registrations_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/enquiries": {
+    "/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_v1_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Listings */
+        get: operations["list_listings_v1_listings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/listings/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Listing */
+        get: operations["get_listing_v1_listings__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_v1_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Articles */
+        get: operations["list_articles_v1_articles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/articles/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Article */
+        get: operations["get_article_v1_articles__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Partners */
+        get: operations["list_partners_v1_partners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/newsletter": {
         parameters: {
             query?: never;
             header?: never;
@@ -768,47 +234,596 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit a contact form enquiry (/contact) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["EnquiryRequest"];
-                };
-            };
-            responses: {
-                /** @description Enquiry recorded */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "data": {
-                         *         "id": "6ba7b813-9dad-11d1-80b4-00c04fd430c8",
-                         *         "created_at": "2026-11-24T12:00:00Z"
-                         *       }
-                         *     }
-                         */
-                        "application/json": {
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: date-time */
-                                created_at: string;
-                            };
-                        };
-                    };
-                };
-                400: components["responses"]["ValidationError"];
-            };
+        /** Subscribe */
+        post: operations["subscribe_v1_newsletter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        put?: never;
+        /** Create Enquiry */
+        post: operations["create_enquiry_v1_enquiries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/venues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Venues */
+        get: operations["list_venues_v1_admin_venues_get"];
+        put?: never;
+        /** Create Venue */
+        post: operations["create_venue_v1_admin_venues_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/venues/{venue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Venue */
+        get: operations["get_venue_v1_admin_venues__venue_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Venue */
+        delete: operations["delete_venue_v1_admin_venues__venue_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Venue */
+        patch: operations["update_venue_v1_admin_venues__venue_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_v1_admin_events_get"];
+        put?: never;
+        /** Create Event */
+        post: operations["create_event_v1_admin_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_v1_admin_events__event_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Event */
+        delete: operations["delete_event_v1_admin_events__event_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Event */
+        patch: operations["update_event_v1_admin_events__event_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/events/{event_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Event */
+        post: operations["publish_event_v1_admin_events__event_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/events/{event_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish Event */
+        post: operations["unpublish_event_v1_admin_events__event_id__unpublish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/events/{event_id}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Registrations */
+        get: operations["list_registrations_v1_admin_events__event_id__registrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ticket-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tickets */
+        get: operations["list_tickets_v1_admin_ticket_types_get"];
+        put?: never;
+        /** Create Ticket */
+        post: operations["create_ticket_v1_admin_ticket_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ticket-types/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ticket */
+        get: operations["get_ticket_v1_admin_ticket_types__ticket_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Ticket */
+        delete: operations["delete_ticket_v1_admin_ticket_types__ticket_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Ticket */
+        patch: operations["update_ticket_v1_admin_ticket_types__ticket_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_v1_admin_categories_get"];
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_v1_admin_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Category */
+        get: operations["get_category_v1_admin_categories__category_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Category */
+        delete: operations["delete_category_v1_admin_categories__category_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Category */
+        patch: operations["update_category_v1_admin_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Listings */
+        get: operations["list_listings_v1_admin_listings_get"];
+        put?: never;
+        /** Create Listing */
+        post: operations["create_listing_v1_admin_listings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/listings/{listing_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Listing */
+        get: operations["get_listing_v1_admin_listings__listing_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Listing */
+        delete: operations["delete_listing_v1_admin_listings__listing_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Listing */
+        patch: operations["update_listing_v1_admin_listings__listing_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/listings/{listing_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Listing */
+        post: operations["publish_listing_v1_admin_listings__listing_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/listings/{listing_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish Listing */
+        post: operations["unpublish_listing_v1_admin_listings__listing_id__unpublish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Media */
+        get: operations["list_media_v1_admin_media_assets_get"];
+        put?: never;
+        /** Create Media */
+        post: operations["create_media_v1_admin_media_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-assets/{media_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Media */
+        get: operations["get_media_v1_admin_media_assets__media_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Media */
+        delete: operations["delete_media_v1_admin_media_assets__media_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Media */
+        patch: operations["update_media_v1_admin_media_assets__media_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Articles */
+        get: operations["list_articles_v1_admin_articles_get"];
+        put?: never;
+        /** Create Article */
+        post: operations["create_article_v1_admin_articles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/articles/{article_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Article */
+        get: operations["get_article_v1_admin_articles__article_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Article */
+        delete: operations["delete_article_v1_admin_articles__article_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Article */
+        patch: operations["update_article_v1_admin_articles__article_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/articles/{article_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Article */
+        post: operations["publish_article_v1_admin_articles__article_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/articles/{article_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish Article */
+        post: operations["unpublish_article_v1_admin_articles__article_id__unpublish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Partners */
+        get: operations["list_partners_v1_admin_partners_get"];
+        put?: never;
+        /** Create Partner */
+        post: operations["create_partner_v1_admin_partners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/partners/{partner_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Partner */
+        get: operations["get_partner_v1_admin_partners__partner_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Partner */
+        delete: operations["delete_partner_v1_admin_partners__partner_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Partner */
+        patch: operations["update_partner_v1_admin_partners__partner_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/partners/{partner_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Partner */
+        post: operations["publish_partner_v1_admin_partners__partner_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/partners/{partner_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish Partner */
+        post: operations["unpublish_partner_v1_admin_partners__partner_id__unpublish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_v1_admin_plans_get"];
+        put?: never;
+        /** Create Plan */
+        post: operations["create_plan_v1_admin_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_v1_admin_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Plan */
+        delete: operations["delete_plan_v1_admin_plans__plan_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Plan */
+        patch: operations["update_plan_v1_admin_plans__plan_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/plans/{plan_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Plan */
+        post: operations["publish_plan_v1_admin_plans__plan_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/plans/{plan_id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish Plan */
+        post: operations["unpublish_plan_v1_admin_plans__plan_id__unpublish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_v1_admin_enquiries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/enquiries/{enquiry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Enquiry */
+        patch: operations["update_enquiry_v1_admin_enquiries__enquiry_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/exports/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Contacts */
+        get: operations["export_contacts_v1_admin_exports_contacts_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -819,394 +834,3373 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        CursorMeta: {
-            /** @example null */
-            next_cursor: string | null;
-            /** @example false */
-            has_more: boolean;
-        };
-        ErrorResponse: {
-            error: {
-                /** @enum {string} */
-                code: "VALIDATION_ERROR" | "NOT_FOUND" | "CAPACITY_EXCEEDED" | "RATE_LIMITED" | "INTERNAL_ERROR";
-                message: string;
-                request_id: string;
-                details?: {
-                    field: string;
-                    issue: string;
-                }[];
-            };
-        };
-        MediaAsset: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uri */
-            url: string;
-            alt: string;
-            width?: number | null;
-            height?: number | null;
-            /** @enum {string} */
-            kind: "image" | "video" | "file";
-        };
-        /**
-         * @example {
-         *       "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-         *       "name": "Newtownmountkennedy Community Centre",
-         *       "address": "Main Street, Newtownmountkennedy",
-         *       "locality": "Newtownmountkennedy, Co. Wicklow"
-         *     }
-         */
-        VenueSummary: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            address?: string | null;
-            locality: string;
-        };
-        /**
-         * @example {
-         *       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-         *       "name": "General Admission",
-         *       "price_cents": 2500,
-         *       "currency": "EUR",
-         *       "spots_remaining": 8
-         *     }
-         */
-        TicketType: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            price_cents: number;
-            /** @enum {string} */
-            currency: "EUR";
-            spots_remaining: number | null;
-        };
-        /**
-         * @example {
-         *       "id": "a1b2c3d4-e5f6-4789-8012-3456789abcde",
-         *       "slug": "free-festive-pilates-community-gathering",
-         *       "title": "Free Festive Pilates & Community Gathering",
-         *       "summary": "An uplifting mat Pilates session followed by herbal tea and community connection.",
-         *       "cover_image": {
-         *         "id": "11111111-2222-3333-4444-555555555555",
-         *         "url": "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg",
-         *         "alt": "Group mat pilates session in Greystones",
-         *         "width": 1200,
-         *         "height": 800,
-         *         "kind": "image"
-         *       },
-         *       "starts_at": "2026-12-06T10:30:00Z",
-         *       "ends_at": "2026-12-06T12:00:00Z",
-         *       "kind": "free_rsvp",
-         *       "membership_offer": false,
-         *       "spots_remaining": 14,
-         *       "venue": {
-         *         "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-         *         "name": "Newtownmountkennedy Community Centre",
-         *         "address": "Main Street, Newtownmountkennedy",
-         *         "locality": "Newtownmountkennedy"
-         *       }
-         *     }
-         */
-        EventSummary: {
-            /** Format: uuid */
-            id: string;
-            slug: string;
+        /** ArticleCreate */
+        ArticleCreate: {
+            /** Title */
             title: string;
-            summary: string;
-            cover_image?: components["schemas"]["MediaAsset"] | null;
-            /** Format: date-time */
-            starts_at: string;
-            /** Format: date-time */
-            ends_at?: string | null;
-            /** @enum {string} */
-            kind: "free_rsvp" | "paid_ticket" | "members_offer";
-            membership_offer: boolean;
-            spots_remaining?: number | null;
-            venue?: components["schemas"]["VenueSummary"] | null;
-        };
-        EventDetail: components["schemas"]["EventSummary"] & {
-            description: string;
-            ticket_types: components["schemas"]["TicketType"][];
-        };
-        CreateRegistrationRequest: {
-            /**
-             * Format: email
-             * @example aoife@example.ie
-             */
-            email: string;
-            /** @example Aoife Murphy */
-            name: string;
-            /**
-             * Format: uuid
-             * @description Required when `event.kind` is `paid_ticket`
-             */
-            ticket_type_id?: string | null;
-        };
-        Registration: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            event_id: string;
-            /** Format: uuid */
-            ticket_type_id?: string | null;
-            /** @enum {string} */
-            status: "confirmed" | "pending_payment" | "cancelled" | "waitlisted";
-            /** Format: date-time */
-            created_at: string;
-        };
-        /**
-         * @example {
-         *       "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-         *       "name": "Pilates & Movement",
-         *       "slug": "pilates-movement",
-         *       "kind": "practice"
-         *     }
-         */
-        Category: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            slug: string;
-            /** @enum {string} */
-            kind: "practice" | "business" | "both";
-        };
-        /**
-         * @example {
-         *       "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-         *       "kind": "practitioner",
-         *       "name": "Repower Pilates & Strength",
-         *       "slug": "repower-pilates-strength",
-         *       "summary": "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones.",
-         *       "locality": "Greystones",
-         *       "featured": true,
-         *       "cover_image": null,
-         *       "categories": [
-         *         {
-         *           "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-         *           "name": "Pilates & Movement",
-         *           "slug": "pilates-movement",
-         *           "kind": "practice"
-         *         }
-         *       ]
-         *     }
-         */
-        ListingSummary: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            kind: "practitioner" | "business";
-            name: string;
-            slug: string;
-            summary: string;
-            locality: string;
-            featured: boolean;
-            cover_image?: components["schemas"]["MediaAsset"] | null;
-            categories: components["schemas"]["Category"][];
-        };
-        ListingDetail: components["schemas"]["ListingSummary"] & {
-            description: string;
-            /** @example +353 87 123 4567 */
-            phone?: string | null;
-            /**
-             * Format: email
-             * @example hello@repowerpilates.ie
-             */
-            email?: string | null;
-            /**
-             * Format: uri
-             * @example https://repowerpilates.ie
-             */
-            website?: string | null;
-            media: components["schemas"]["MediaAsset"][];
-        };
-        Entitlement: {
-            /** @example member_rates */
-            code: string;
-            /** @example Preferential member pricing across partner studios and events */
-            description: string;
-        };
-        /**
-         * @example {
-         *       "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-         *       "code": "wellness_pass",
-         *       "name": "Greystones & Beyond Wellness Pass",
-         *       "interval": "year",
-         *       "price_cents": 9900,
-         *       "currency": "EUR",
-         *       "benefit_copy": [
-         *         "Exclusive member rates on local classes and workshops",
-         *         "Priority access to community gatherings",
-         *         "Digital membership card in the Greystones & Beyond app"
-         *       ],
-         *       "entitlements": [
-         *         {
-         *           "code": "member_rates",
-         *           "description": "Member pricing on eligible sessions"
-         *         },
-         *         {
-         *           "code": "event_offers",
-         *           "description": "Access to members-only event tickets"
-         *         }
-         *       ]
-         *     }
-         */
-        Plan: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-            /** @enum {string} */
-            interval: "year";
-            price_cents: number;
-            /** @enum {string} */
-            currency: "EUR";
-            benefit_copy: string[];
-            entitlements: components["schemas"]["Entitlement"][];
-        };
-        /**
-         * @example {
-         *       "id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-         *       "slug": "cold-water-dipping-greystones-cove",
-         *       "title": "Morning Rituals at The Cove: Cold Water & Community",
-         *       "excerpt": "Why dozens of Greystones locals gather at sunrise before work every Tuesday.",
-         *       "cover_image": null,
-         *       "author_name": "Greystones Wellness Editorial",
-         *       "published_at": "2026-11-10T08:00:00Z",
-         *       "tags": [
-         *         "sea-swimming",
-         *         "community",
-         *         "greystones"
-         *       ]
-         *     }
-         */
-        ArticleSummary: {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            title: string;
+            /** Slug */
+            slug?: string | null;
+            /** Excerpt */
             excerpt: string;
-            cover_image?: components["schemas"]["MediaAsset"] | null;
-            author_name: string;
-            /** Format: date-time */
-            published_at: string;
-            tags: string[];
-        };
-        ArticleDetail: components["schemas"]["ArticleSummary"] & {
-            /** @description Markdown or sanitized HTML content */
+            /** Body */
             body: string;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /** Author Name */
+            author_name: string;
+            /** Tags */
+            tags?: string[];
+            /** Seo Title */
             seo_title?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Wix Id */
+            wix_id?: string | null;
+        };
+        /** ArticleRead */
+        ArticleRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Body */
+            body: string;
+            /** Cover Media Id */
+            cover_media_id: string | null;
+            cover_image?: components["schemas"]["MediaRead"] | null;
+            /** Author Name */
+            author_name: string;
+            /** Tags */
+            tags: string[];
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ArticleUpdate */
+        ArticleUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Body */
+            body?: string | null;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /** Author Name */
+            author_name?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Seo Title */
+            seo_title?: string | null;
+            /** Seo Description */
             seo_description?: string | null;
         };
-        /**
-         * @example {
-         *       "id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8",
-         *       "name": "The Irish Times — Featured",
-         *       "logo": {
-         *         "id": "22222222-3333-4444-5555-666666666666",
-         *         "url": "https://cdn.thewellnesshubireland.com/partners/irish-times.svg",
-         *         "alt": "The Irish Times logo",
-         *         "width": 240,
-         *         "height": 60,
-         *         "kind": "image"
-         *       },
-         *       "url": "https://www.irishtimes.com/health/your-wellness/2025/05/12/people-felt-lonely-and-without-support-the-wellness-hub-brings-everyone-together/",
-         *       "sort_order": 1
-         *     }
-         */
-        Partner: {
-            /** Format: uuid */
-            id: string;
+        /** CategoryCreate */
+        CategoryCreate: {
+            /** Name */
             name: string;
-            logo: components["schemas"]["MediaAsset"];
-            /** Format: uri */
-            url: string | null;
-            sort_order: number;
+            /** Slug */
+            slug?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "practice" | "business" | "both";
+            /** Wix Id */
+            wix_id?: string | null;
         };
+        /** CategoryRead */
+        CategoryRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CategoryUpdate */
+        CategoryUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Kind */
+            kind?: ("practice" | "business" | "both") | null;
+        };
+        /** DataResponse[ArticleRead] */
+        DataResponse_ArticleRead_: {
+            data: components["schemas"]["ArticleRead"];
+        };
+        /** DataResponse[CategoryRead] */
+        DataResponse_CategoryRead_: {
+            data: components["schemas"]["CategoryRead"];
+        };
+        /** DataResponse[EnquiryCreated] */
+        DataResponse_EnquiryCreated_: {
+            data: components["schemas"]["EnquiryCreated"];
+        };
+        /** DataResponse[EnquiryRead] */
+        DataResponse_EnquiryRead_: {
+            data: components["schemas"]["EnquiryRead"];
+        };
+        /** DataResponse[EventRead] */
+        DataResponse_EventRead_: {
+            data: components["schemas"]["EventRead"];
+        };
+        /** DataResponse[ListingRead] */
+        DataResponse_ListingRead_: {
+            data: components["schemas"]["ListingRead"];
+        };
+        /** DataResponse[MediaRead] */
+        DataResponse_MediaRead_: {
+            data: components["schemas"]["MediaRead"];
+        };
+        /** DataResponse[PartnerRead] */
+        DataResponse_PartnerRead_: {
+            data: components["schemas"]["PartnerRead"];
+        };
+        /** DataResponse[PlanRead] */
+        DataResponse_PlanRead_: {
+            data: components["schemas"]["PlanRead"];
+        };
+        /** DataResponse[Subscribed] */
+        DataResponse_Subscribed_: {
+            data: components["schemas"]["Subscribed"];
+        };
+        /** DataResponse[TicketTypeRead] */
+        DataResponse_TicketTypeRead_: {
+            data: components["schemas"]["TicketTypeRead"];
+        };
+        /** DataResponse[TokenData] */
+        DataResponse_TokenData_: {
+            data: components["schemas"]["TokenData"];
+        };
+        /** DataResponse[UserRead] */
+        DataResponse_UserRead_: {
+            data: components["schemas"]["UserRead"];
+        };
+        /** DataResponse[VenueRead] */
+        DataResponse_VenueRead_: {
+            data: components["schemas"]["VenueRead"];
+        };
+        /** DataResponse[list[CategoryRead]] */
+        DataResponse_list_CategoryRead__: {
+            /** Data */
+            data: components["schemas"]["CategoryRead"][];
+        };
+        /** DataResponse[list[PartnerRead]] */
+        DataResponse_list_PartnerRead__: {
+            /** Data */
+            data: components["schemas"]["PartnerRead"][];
+        };
+        /** DataResponse[list[PlanRead]] */
+        DataResponse_list_PlanRead__: {
+            /** Data */
+            data: components["schemas"]["PlanRead"][];
+        };
+        /** DataResponse[list[RegistrationRead]] */
+        DataResponse_list_RegistrationRead__: {
+            /** Data */
+            data: components["schemas"]["RegistrationRead"][];
+        };
+        /** DataResponse[list[TicketTypeRead]] */
+        DataResponse_list_TicketTypeRead__: {
+            /** Data */
+            data: components["schemas"]["TicketTypeRead"][];
+        };
+        /** EnquiryCreate */
+        EnquiryCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "experience" | "business" | "practitioner" | "other";
+            /** Body */
+            body: string;
+        };
+        /** EnquiryCreated */
+        EnquiryCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** EnquiryRead */
+        EnquiryRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Phone */
+            phone: string | null;
+            /** Topic */
+            topic: string;
+            /** Body */
+            body: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EnquiryUpdate */
+        EnquiryUpdate: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "closed";
+        };
+        /** EntitlementInput */
+        EntitlementInput: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "member_rates" | "directory_listing" | "event_offers";
+            /** Description */
+            description: string;
+        };
+        /** EntitlementRead */
+        EntitlementRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+        };
+        /** EventCreate */
+        EventCreate: {
+            /** Title */
+            title: string;
+            /** Slug */
+            slug?: string | null;
+            /** Summary */
+            summary: string;
+            /** Description */
+            description: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Venue Id */
+            venue_id?: string | null;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "free_rsvp" | "paid_ticket" | "members_offer";
+            /** Capacity */
+            capacity?: number | null;
+            /**
+             * Membership Offer
+             * @default false
+             */
+            membership_offer: boolean;
+            /** Wix Id */
+            wix_id?: string | null;
+        };
+        /** EventRead */
+        EventRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: string;
+            /** Description */
+            description: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Venue Id */
+            venue_id: string | null;
+            venue?: components["schemas"]["VenueRead"] | null;
+            /** Cover Media Id */
+            cover_media_id: string | null;
+            cover_image?: components["schemas"]["MediaRead"] | null;
+            /** Kind */
+            kind: string;
+            /** Capacity */
+            capacity: number | null;
+            /** Spots Remaining */
+            spots_remaining?: number | null;
+            /** Membership Offer */
+            membership_offer: boolean;
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /** Ticket Types */
+            ticket_types?: components["schemas"]["TicketTypeRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EventUpdate */
+        EventUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Venue Id */
+            venue_id?: string | null;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /** Kind */
+            kind?: ("free_rsvp" | "paid_ticket" | "members_offer") | null;
+            /** Capacity */
+            capacity?: number | null;
+            /** Membership Offer */
+            membership_offer?: boolean | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ListingCreate */
+        ListingCreate: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "practitioner" | "business";
+            /** User Id */
+            user_id?: string | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug?: string | null;
+            /** Summary */
+            summary: string;
+            /** Description */
+            description: string;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Locality */
+            locality: string;
+            /**
+             * Featured
+             * @default false
+             */
+            featured: boolean;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /** Category Ids */
+            category_ids?: string[];
+            /** Media Ids */
+            media_ids?: string[];
+            /** Wix Id */
+            wix_id?: string | null;
+        };
+        /** ListingRead */
+        ListingRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** User Id */
+            user_id: string | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: string;
+            /** Description */
+            description: string;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /** Website */
+            website: string | null;
+            /** Locality */
+            locality: string;
+            /** Featured */
+            featured: boolean;
+            /** Cover Media Id */
+            cover_media_id: string | null;
+            cover_image?: components["schemas"]["MediaRead"] | null;
+            /** Categories */
+            categories?: components["schemas"]["CategoryRead"][];
+            /** Media */
+            media?: components["schemas"]["MediaRead"][];
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ListingUpdate */
+        ListingUpdate: {
+            /** Kind */
+            kind?: ("practitioner" | "business") | null;
+            /** User Id */
+            user_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Featured */
+            featured?: boolean | null;
+            /** Cover Media Id */
+            cover_media_id?: string | null;
+            /** Category Ids */
+            category_ids?: string[] | null;
+            /** Media Ids */
+            media_ids?: string[] | null;
+            /** Status */
+            status?: ("draft" | "pending_review" | "published" | "archived") | null;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** MediaCreate */
+        MediaCreate: {
+            /** Url */
+            url: string;
+            /**
+             * Alt
+             * @default
+             */
+            alt: string;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /**
+             * Kind
+             * @default image
+             * @enum {string}
+             */
+            kind: "image" | "video" | "file";
+        };
+        /** MediaRead */
+        MediaRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Url */
+            url: string;
+            /** Alt */
+            alt: string;
+            /** Width */
+            width: number | null;
+            /** Height */
+            height: number | null;
+            /** Kind */
+            kind: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** MediaUpdate */
+        MediaUpdate: {
+            /** Url */
+            url?: string | null;
+            /** Alt */
+            alt?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Kind */
+            kind?: ("image" | "video" | "file") | null;
+        };
+        /** NewsletterRequest */
         NewsletterRequest: {
             /**
+             * Email
              * Format: email
-             * @example cian@example.ie
              */
             email: string;
             /**
+             * Source
              * @default site_footer
-             * @example homepage_form
              */
             source: string;
         };
-        EnquiryRequest: {
-            /** @example Siobhán Byrne */
+        /** PageMeta */
+        PageMeta: {
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Has More */
+            has_more: boolean;
+        };
+        /** PaginatedResponse[ArticleRead] */
+        PaginatedResponse_ArticleRead_: {
+            /** Data */
+            data: components["schemas"]["ArticleRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PaginatedResponse[EnquiryRead] */
+        PaginatedResponse_EnquiryRead_: {
+            /** Data */
+            data: components["schemas"]["EnquiryRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PaginatedResponse[EventRead] */
+        PaginatedResponse_EventRead_: {
+            /** Data */
+            data: components["schemas"]["EventRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PaginatedResponse[ListingRead] */
+        PaginatedResponse_ListingRead_: {
+            /** Data */
+            data: components["schemas"]["ListingRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PaginatedResponse[MediaRead] */
+        PaginatedResponse_MediaRead_: {
+            /** Data */
+            data: components["schemas"]["MediaRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PaginatedResponse[VenueRead] */
+        PaginatedResponse_VenueRead_: {
+            /** Data */
+            data: components["schemas"]["VenueRead"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** PartnerCreate */
+        PartnerCreate: {
+            /** Name */
             name: string;
             /**
+             * Logo Media Id
+             * Format: uuid
+             */
+            logo_media_id: string;
+            /** Url */
+            url?: string | null;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /** Wix Id */
+            wix_id?: string | null;
+        };
+        /** PartnerRead */
+        PartnerRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Logo Media Id
+             * Format: uuid
+             */
+            logo_media_id: string;
+            logo?: components["schemas"]["MediaRead"] | null;
+            /** Url */
+            url: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PartnerUpdate */
+        PartnerUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Logo Media Id */
+            logo_media_id?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /** PlanCreate */
+        PlanCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Interval
+             * @default year
+             */
+            interval: string;
+            /** Price Cents */
+            price_cents: number;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
+            /** Benefit Copy */
+            benefit_copy?: string[];
+            /** Entitlements */
+            entitlements?: components["schemas"]["EntitlementInput"][];
+        };
+        /** PlanRead */
+        PlanRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Interval */
+            interval: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Currency */
+            currency: string;
+            /** Benefit Copy */
+            benefit_copy: string[];
+            /** Status */
+            status: string;
+            /** Published At */
+            published_at: string | null;
+            /** Entitlements */
+            entitlements?: components["schemas"]["EntitlementRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PlanUpdate */
+        PlanUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Interval */
+            interval?: string | null;
+            /** Price Cents */
+            price_cents?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Benefit Copy */
+            benefit_copy?: string[] | null;
+            /** Entitlements */
+            entitlements?: components["schemas"]["EntitlementInput"][] | null;
+        };
+        /** RegistrationCreate */
+        RegistrationCreate: {
+            /**
+             * Email
              * Format: email
-             * @example siobhan@example.ie
              */
             email: string;
-            /** @example +353 86 987 6543 */
-            phone?: string | null;
-            /** @enum {string} */
-            topic: "experience" | "business" | "practitioner" | "other";
-            /** @example I run a breathwork studio in Delgany and would love to join the directory. */
-            body: string;
+            /** Name */
+            name: string;
+            /** Ticket Type Id */
+            ticket_type_id?: string | null;
+            /**
+             * Source
+             * @default site
+             * @enum {string}
+             */
+            source: "site" | "app" | "admin";
         };
-    };
-    responses: {
-        /** @description Resource not found or not published */
-        NotFound: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "code": "NOT_FOUND",
-                 *         "message": "The requested resource could not be found.",
-                 *         "request_id": "req_01j9x8k9a1b2"
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
+        /** RegistrationRead */
+        RegistrationRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** User Id */
+            user_id: string | null;
+            /** Ticket Type Id */
+            ticket_type_id: string | null;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Source */
+            source: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
-        /** @description Request payload or query failed validation */
+        /** Subscribed */
+        Subscribed: {
+            /**
+             * Subscribed
+             * @default true
+             */
+            subscribed: boolean;
+        };
+        /** TicketTypeCreate */
+        TicketTypeCreate: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /** Price Cents */
+            price_cents: number;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
+            /** Quantity Total */
+            quantity_total?: number | null;
+        };
+        /** TicketTypeRead */
+        TicketTypeRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Currency */
+            currency: string;
+            /** Quantity Total */
+            quantity_total: number | null;
+            /** Spots Remaining */
+            spots_remaining?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** TicketTypeUpdate */
+        TicketTypeUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Price Cents */
+            price_cents?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Quantity Total */
+            quantity_total?: number | null;
+        };
+        /** TokenData */
+        TokenData: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+            user: components["schemas"]["UserRead"];
+        };
+        /** UserRead */
+        UserRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Name */
+            name: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Roles */
+            roles: string[];
+            /** Locale */
+            locale: string;
+            /** Marketing Opt In */
+            marketing_opt_in: boolean;
+            /** Email Verified At */
+            email_verified_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ValidationError */
         ValidationError: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "code": "VALIDATION_ERROR",
-                 *         "message": "Invalid request fields.",
-                 *         "request_id": "req_01j9x8k9c3d4",
-                 *         "details": [
-                 *           {
-                 *             "field": "email",
-                 *             "issue": "Must be a valid email address"
-                 *           }
-                 *         ]
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["ErrorResponse"];
-            };
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** VenueCreate */
+        VenueCreate: {
+            /** Name */
+            name: string;
+            /** Address */
+            address?: string | null;
+            /** Locality */
+            locality: string;
+            /** Geo Lat */
+            geo_lat?: number | null;
+            /** Geo Lng */
+            geo_lng?: number | null;
+            /** Wix Id */
+            wix_id?: string | null;
+        };
+        /** VenueRead */
+        VenueRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string | null;
+            /** Locality */
+            locality: string;
+            /** Geo Lat */
+            geo_lat?: number | null;
+            /** Geo Lng */
+            geo_lng?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** VenueUpdate */
+        VenueUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Geo Lat */
+            geo_lat?: number | null;
+            /** Geo Lng */
+            geo_lng?: number | null;
         };
     };
-    parameters: {
-        IdParam: string;
-        SlugParam: string;
-        /** @description Opaque pagination cursor from previous response `meta.next_cursor` */
-        CursorParam: string;
-        LimitParam: number;
-        /** @description Client-generated UUIDv4 to safely retry mutations without duplicate side effects */
-        IdempotencyKeyHeader: string;
-    };
+    responses: never;
+    parameters: never;
     requestBodies: never;
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    health_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    login_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_TokenData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_UserRead_"];
+                };
+            };
+        };
+    };
+    list_events_v1_events_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                membership_offer?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_v1_events__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_v1_events__event_id__registrations_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_v1_categories_get: {
+        parameters: {
+            query?: {
+                kind?: ("practice" | "business" | "both") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_CategoryRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_listings_v1_listings_get: {
+        parameters: {
+            query?: {
+                kind?: ("practitioner" | "business") | null;
+                category?: string | null;
+                featured?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_listing_v1_listings__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_v1_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_PlanRead__"];
+                };
+            };
+        };
+    };
+    list_articles_v1_articles_get: {
+        parameters: {
+            query?: {
+                tag?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_article_v1_articles__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_partners_v1_partners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_PartnerRead__"];
+                };
+            };
+        };
+    };
+    subscribe_v1_newsletter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsletterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_Subscribed_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_enquiry_v1_enquiries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EnquiryCreated_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_venues_v1_admin_venues_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_VenueRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_venue_v1_admin_venues_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_VenueRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_venue_v1_admin_venues__venue_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_VenueRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_venue_v1_admin_venues__venue_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_venue_v1_admin_venues__venue_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_VenueRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_v1_admin_events_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_event_v1_admin_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_v1_admin_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_event_v1_admin_events__event_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_event_v1_admin_events__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_event_v1_admin_events__event_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_event_v1_admin_events__event_id__unpublish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EventRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_registrations_v1_admin_events__event_id__registrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_RegistrationRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tickets_v1_admin_ticket_types_get: {
+        parameters: {
+            query?: {
+                event_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_TicketTypeRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ticket_v1_admin_ticket_types_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketTypeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_TicketTypeRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_v1_admin_ticket_types__ticket_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_TicketTypeRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ticket_v1_admin_ticket_types__ticket_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ticket_v1_admin_ticket_types__ticket_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketTypeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_TicketTypeRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_v1_admin_categories_get: {
+        parameters: {
+            query?: {
+                kind?: ("practice" | "business" | "both") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_CategoryRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_category_v1_admin_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_CategoryRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_category_v1_admin_categories__category_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_CategoryRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_category_v1_admin_categories__category_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_v1_admin_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_CategoryRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_listings_v1_admin_listings_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_listing_v1_admin_listings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_listing_v1_admin_listings__listing_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_listing_v1_admin_listings__listing_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_listing_v1_admin_listings__listing_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_listing_v1_admin_listings__listing_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_listing_v1_admin_listings__listing_id__unpublish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ListingRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_media_v1_admin_media_assets_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_MediaRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_media_v1_admin_media_assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_MediaRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_media_v1_admin_media_assets__media_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_MediaRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_media_v1_admin_media_assets__media_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_media_v1_admin_media_assets__media_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_MediaRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_articles_v1_admin_articles_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_article_v1_admin_articles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArticleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_article_v1_admin_articles__article_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                article_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_article_v1_admin_articles__article_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                article_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_article_v1_admin_articles__article_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                article_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArticleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_article_v1_admin_articles__article_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                article_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_article_v1_admin_articles__article_id__unpublish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                article_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ArticleRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_partners_v1_admin_partners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_PartnerRead__"];
+                };
+            };
+        };
+    };
+    create_partner_v1_admin_partners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PartnerRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_partner_v1_admin_partners__partner_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PartnerRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_partner_v1_admin_partners__partner_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_partner_v1_admin_partners__partner_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PartnerRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_partner_v1_admin_partners__partner_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PartnerRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_partner_v1_admin_partners__partner_id__unpublish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PartnerRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_v1_admin_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_PlanRead__"];
+                };
+            };
+        };
+    };
+    create_plan_v1_admin_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PlanRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_v1_admin_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PlanRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_plan_v1_admin_plans__plan_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_plan_v1_admin_plans__plan_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PlanRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_plan_v1_admin_plans__plan_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PlanRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpublish_plan_v1_admin_plans__plan_id__unpublish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_PlanRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enquiries_v1_admin_enquiries_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EnquiryRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_enquiry_v1_admin_enquiries__enquiry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_EnquiryRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_contacts_v1_admin_exports_contacts_get: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+}

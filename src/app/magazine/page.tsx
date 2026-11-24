@@ -62,7 +62,9 @@ async function MagazineResults({
         <div className={catalogue.grid}>
           {result.data.map((article) => (
             <article className={catalogue.card} key={article.id}>
-              <p className={catalogue.meta}>{formatEventDate(article.published_at)}</p>
+              {article.published_at ? (
+                <p className={catalogue.meta}>{formatEventDate(article.published_at)}</p>
+              ) : null}
               <h2 className={catalogue.cardTitle}>{article.title}</h2>
               <p className={catalogue.cardMeta}>{article.author_name}</p>
               <p>{article.excerpt}</p>

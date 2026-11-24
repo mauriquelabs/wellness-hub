@@ -60,6 +60,7 @@ async function EventDetail({
   }
 
   const event = result.data;
+  const ticketTypes = event.ticket_types ?? [];
   const spots = formatSpotsRemaining(event.spots_remaining);
   const venueLine = event.venue
     ? [event.venue.name, event.venue.address, event.venue.locality]
@@ -89,9 +90,9 @@ async function EventDetail({
         <div className={catalogue.body}>
           <p>{event.description}</p>
         </div>
-        {event.ticket_types.length > 0 ? (
+        {ticketTypes.length > 0 ? (
           <div className={catalogue.tickets}>
-            {event.ticket_types.map((ticket) => (
+            {ticketTypes.map((ticket) => (
               <article className={catalogue.ticket} key={ticket.id}>
                 <p className={catalogue.cardTitle}>{ticket.name}</p>
                 <p className={catalogue.price}>
@@ -112,7 +113,7 @@ async function EventDetail({
         <RegistrationForm
           eventId={event.id}
           kind={event.kind}
-          ticketTypes={event.ticket_types}
+          ticketTypes={ticketTypes}
         />
       </div>
     </CataloguePage>

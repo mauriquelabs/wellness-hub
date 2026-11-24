@@ -1,12 +1,12 @@
 import type { HomeEvent } from "@/content/home";
-import type { EventKind, EventSummary } from "@/lib/api/types";
+import type { EventKind, EventRead } from "@/lib/api/types";
 import { formatEventDate } from "@/lib/format";
 
 export function eventAction(kind: EventKind): string {
   return kind === "paid_ticket" ? "Buy Tickets" : "RSVP";
 }
 
-export function eventToCard(event: EventSummary): HomeEvent {
+export function eventToCard(event: EventRead): HomeEvent {
   return {
     title: event.title,
     date: formatEventDate(event.starts_at),

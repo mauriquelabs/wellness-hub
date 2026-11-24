@@ -15,4 +15,4 @@ npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010
 npx openapi-typescript docs/openapi.yaml -o src/lib/api/schema.d.ts
 ```
 
-Then set `API_URL=http://localhost:4010` and restart `npm run dev`. Prism serves the OpenAPI path keys at the listen origin (`/events`, not `/v1/events`). Production `API_URL` is `https://api.thewellnesshubireland.com/v1`.
+Then set `API_URL=http://localhost:4010` and restart `npm run dev`. Prism serves the OpenAPI path keys at the listen origin (`/v1/events`). Production `API_URL` is the API origin, for example `https://api.thewellnesshubireland.com` — a trailing `/v1` is stripped if present.
