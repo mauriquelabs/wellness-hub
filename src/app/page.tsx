@@ -6,7 +6,39 @@ import { LogoRow } from "@/components/ui/LogoRow";
 import { Section } from "@/components/ui/Section";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
+import { listPartners, listUpcomingEvents } from "@/lib/api/catalogue";
+import { eventToCard } from "@/lib/events";
 import styles from "./page.module.css";
+
+async function UpcomingEvents() {
+  const result = await listUpcomingEvents(4);
+  const events =
+    result.status === "ok" ? result.data.map(eventToCard) : home.upcoming.events;
+
+  return (
+    <div className={styles.eventGrid}>
+      {events.map((event) => (
+        <EventCard key={event.title} {...event} />
+      ))}
+    </div>
+  );
+}
+
+async function Partners() {
+  const result = await listPartners();
+  const items =
+    result.status === "ok"
+      ? [...result.data]
+          .sort((left, right) => left.sort_order - right.sort_order)
+          .map((partner) => ({
+            name: partner.name,
+            src: partner.logo.url,
+            href: partner.url,
+          }))
+      : home.partners.items;
+
+  return <LogoRow items={items} />;
+}
 
 export default function Home() {
   return (
@@ -24,11 +56,7 @@ export default function Home() {
         <div className={styles.sectionHead}>
           <h2>{home.upcoming.title}</h2>
         </div>
-        <div className={styles.eventGrid}>
-          {home.upcoming.events.map((event) => (
-            <EventCard key={event.title} {...event} />
-          ))}
-        </div>
+        <UpcomingEvents />
       </Section>
 
       <Section tone="mist" id="pillars">
@@ -57,7 +85,7 @@ export default function Home() {
 
       <Section id="partners">
         <p className={styles.partnerLabel}>{home.partners.title}</p>
-        <LogoRow items={home.partners.items} />
+        <Partners />
       </Section>
 
       <Section tone="mist" id="newsletter">
