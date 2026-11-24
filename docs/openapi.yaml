@@ -1,0 +1,875 @@
+openapi: 3.1.0
+info:
+  title: Greystones & Beyond API
+  version: 1.0.0
+  description: |
+    Public API contract for Greystones & Beyond (Slices B1–B3).
+    - All timestamps are UTC ISO-8601. Clients convert to `Europe/Dublin` for display.
+    - All monetary amounts are integer cents (`EUR`).
+    - State-mutating POST endpoints that reserve capacity require an `Idempotency-Key` UUID header.
+
+servers:
+  - url: http://localhost:4010/v1
+    description: Local Prism mock server
+  - url: https://api.thewellnesshubireland.com/v1
+    description: Production API
+
+tags:
+  - name: Events (B1)
+  - name: Directory (B2)
+  - name: Memberships (B3)
+  - name: Content (B3)
+  - name: Communications (B3)
+
+paths:
+  # ============================================================================
+  # SLICE B1: EVENTS
+  # ============================================================================
+  /events:
+    get:
+      tags: [Events (B1)]
+      summary: List published events
+      parameters:
+        - name: from
+          in: query
+          description: Filter events starting at or after this UTC timestamp
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Filter events starting before this UTC timestamp
+          schema: { type: string, format: date-time }
+        - name: membership_offer
+          in: query
+          description: Filter events with a member offer badge
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/CursorParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Paginated list of published events
+          headers:
+            Cache-Control:
+              schema: { type: string, example: "public, s-maxage=60, stale-while-revalidate=300" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/EventSummary" }
+                  meta:
+                    $ref: "#/components/schemas/CursorMeta"
+              example:
+                data:
+                  - id: "a1b2c3d4-e5f6-4789-8012-3456789abcde"
+                    slug: "free-festive-pilates-community-gathering"
+                    title: "Free Festive Pilates & Community Gathering"
+                    summary: "An uplifting mat Pilates session followed by herbal tea and community connection."
+                    cover_image:
+                      id: "11111111-2222-3333-4444-555555555555"
+                      url: "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg"
+                      alt: "Group mat pilates session in Greystones"
+                      width: 1200
+                      height: 800
+                      kind: "image"
+                    starts_at: "2026-12-06T10:30:00Z"
+                    ends_at: "2026-12-06T12:00:00Z"
+                    kind: "free_rsvp"
+                    membership_offer: false
+                    spots_remaining: 14
+                    venue:
+                      id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                      name: "Newtownmountkennedy Community Centre"
+                      address: "Main Street, Newtownmountkennedy"
+                      locality: "Newtownmountkennedy"
+                meta:
+                  next_cursor: null
+                  has_more: false
+
+  /events/{slug}:
+    get:
+      tags: [Events (B1)]
+      summary: Get a single published event by slug
+      parameters:
+        - $ref: "#/components/parameters/SlugParam"
+      responses:
+        "200":
+          description: Event details including ticket types
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/EventDetail" }
+              example:
+                data:
+                  id: "a1b2c3d4-e5f6-4789-8012-3456789abcde"
+                  slug: "free-festive-pilates-community-gathering"
+                  title: "Free Festive Pilates & Community Gathering"
+                  summary: "An uplifting mat Pilates session followed by herbal tea and community connection."
+                  cover_image:
+                    id: "11111111-2222-3333-4444-555555555555"
+                    url: "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg"
+                    alt: "Group mat pilates session in Greystones"
+                    width: 1200
+                    height: 800
+                    kind: "image"
+                  starts_at: "2026-12-06T10:30:00Z"
+                  ends_at: "2026-12-06T12:00:00Z"
+                  kind: "free_rsvp"
+                  membership_offer: false
+                  spots_remaining: 14
+                  venue:
+                    id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                    name: "Newtownmountkennedy Community Centre"
+                    address: "Main Street, Newtownmountkennedy"
+                    locality: "Newtownmountkennedy"
+                  description: "An uplifting mat Pilates session followed by herbal tea and community connection."
+                  ticket_types:
+                    - id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                      name: "General Admission"
+                      price_cents: 2500
+                      currency: "EUR"
+                      spots_remaining: 8
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /events/{id}/registrations:
+    post:
+      tags: [Events (B1)]
+      summary: Submit a free RSVP or reserve a paid event ticket
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateRegistrationRequest" }
+      responses:
+        "201":
+          description: Registration created (`confirmed` for free_rsvp, `pending_payment` for paid_ticket)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Registration" }
+              example:
+                data:
+                  id: "6ba7b814-9dad-11d1-80b4-00c04fd430c8"
+                  event_id: "a1b2c3d4-e5f6-4789-8012-3456789abcde"
+                  ticket_type_id: null
+                  status: "confirmed"
+                  created_at: "2026-11-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Event or ticket type capacity exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                error:
+                  code: CAPACITY_EXCEEDED
+                  message: "This event has reached full capacity."
+                  request_id: "req_01j9x8k2m4n5"
+
+  # ============================================================================
+  # SLICE B2: DIRECTORY
+  # ============================================================================
+  /categories:
+    get:
+      tags: [Directory (B2)]
+      summary: List directory categories
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string, enum: [practice, business, both] }
+      responses:
+        "200":
+          description: List of directory categories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Category" }
+              example:
+                data:
+                  - id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                    name: "Pilates & Movement"
+                    slug: "pilates-movement"
+                    kind: "practice"
+
+  /listings:
+    get:
+      tags: [Directory (B2)]
+      summary: List published practitioners and local businesses
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string, enum: [practitioner, business] }
+        - name: category
+          in: query
+          description: Filter by category slug
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/CursorParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Paginated directory listings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ListingSummary" }
+                  meta:
+                    $ref: "#/components/schemas/CursorMeta"
+              example:
+                data:
+                  - id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                    kind: "practitioner"
+                    name: "Repower Pilates & Strength"
+                    slug: "repower-pilates-strength"
+                    summary: "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones."
+                    locality: "Greystones"
+                    featured: true
+                    cover_image: null
+                    categories:
+                      - id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                        name: "Pilates & Movement"
+                        slug: "pilates-movement"
+                        kind: "practice"
+                meta:
+                  next_cursor: null
+                  has_more: false
+
+  /listings/{slug}:
+    get:
+      tags: [Directory (B2)]
+      summary: Get full profile of a published practitioner or business
+      parameters:
+        - $ref: "#/components/parameters/SlugParam"
+      responses:
+        "200":
+          description: Full directory listing profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/ListingDetail" }
+              example:
+                data:
+                  id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                  kind: "practitioner"
+                  name: "Repower Pilates & Strength"
+                  slug: "repower-pilates-strength"
+                  summary: "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones."
+                  locality: "Greystones"
+                  featured: true
+                  cover_image: null
+                  categories:
+                    - id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                      name: "Pilates & Movement"
+                      slug: "pilates-movement"
+                      kind: "practice"
+                  description: "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones."
+                  phone: "+353 87 123 4567"
+                  email: "hello@repowerpilates.ie"
+                  website: "https://repowerpilates.ie"
+                  media:
+                    - id: "11111111-2222-3333-4444-555555555555"
+                      url: "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg"
+                      alt: "Group mat pilates session in Greystones"
+                      width: 1200
+                      height: 800
+                      kind: "image"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ============================================================================
+  # SLICE B3: MEMBERSHIPS, CONTENT & COMMUNICATIONS
+  # ============================================================================
+  /plans:
+    get:
+      tags: [Memberships (B3)]
+      summary: List published membership plans for /pass
+      responses:
+        "200":
+          description: Catalogue of active membership plans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Plan" }
+              example:
+                data:
+                  - id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+                    code: "wellness_pass"
+                    name: "Greystones & Beyond Wellness Pass"
+                    interval: "year"
+                    price_cents: 9900
+                    currency: "EUR"
+                    benefit_copy:
+                      - "Exclusive member rates on local classes and workshops"
+                      - "Priority access to community gatherings"
+                      - "Digital membership card in the Greystones & Beyond app"
+                    entitlements:
+                      - code: "member_rates"
+                        description: "Member pricing on eligible sessions"
+                      - code: "event_offers"
+                        description: "Access to members-only event tickets"
+
+  /articles:
+    get:
+      tags: [Content (B3)]
+      summary: List published magazine articles
+      parameters:
+        - name: tag
+          in: query
+          schema: { type: string }
+        - $ref: "#/components/parameters/CursorParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Paginated magazine articles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ArticleSummary" }
+                  meta:
+                    $ref: "#/components/schemas/CursorMeta"
+              example:
+                data:
+                  - id: "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
+                    slug: "cold-water-dipping-greystones-cove"
+                    title: "Morning Rituals at The Cove: Cold Water & Community"
+                    excerpt: "Why dozens of Greystones locals gather at sunrise before work every Tuesday."
+                    cover_image: null
+                    author_name: "Greystones Wellness Editorial"
+                    published_at: "2026-11-10T08:00:00Z"
+                    tags: ["sea-swimming", "community", "greystones"]
+                meta:
+                  next_cursor: null
+                  has_more: false
+
+  /articles/{slug}:
+    get:
+      tags: [Content (B3)]
+      summary: Get a single published magazine article
+      parameters:
+        - $ref: "#/components/parameters/SlugParam"
+      responses:
+        "200":
+          description: Full magazine article
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/ArticleDetail" }
+              example:
+                data:
+                  id: "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
+                  slug: "cold-water-dipping-greystones-cove"
+                  title: "Morning Rituals at The Cove: Cold Water & Community"
+                  excerpt: "Why dozens of Greystones locals gather at sunrise before work every Tuesday."
+                  cover_image: null
+                  author_name: "Greystones Wellness Editorial"
+                  published_at: "2026-11-10T08:00:00Z"
+                  tags: ["sea-swimming", "community", "greystones"]
+                  body: "Why dozens of Greystones locals gather at sunrise before work every Tuesday."
+                  seo_title: null
+                  seo_description: null
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /partners:
+    get:
+      tags: [Content (B3)]
+      summary: List published community partners (ordered by sort_order)
+      responses:
+        "200":
+          description: Partner logos and links for homepage
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Partner" }
+              example:
+                data:
+                  - id: "6ba7b812-9dad-11d1-80b4-00c04fd430c8"
+                    name: "The Irish Times — Featured"
+                    logo:
+                      id: "22222222-3333-4444-5555-666666666666"
+                      url: "https://cdn.thewellnesshubireland.com/partners/irish-times.svg"
+                      alt: "The Irish Times logo"
+                      width: 240
+                      height: 60
+                      kind: "image"
+                    url: "https://www.irishtimes.com/health/your-wellness/2025/05/12/people-felt-lonely-and-without-support-the-wellness-hub-brings-everyone-together/"
+                    sort_order: 1
+
+  /newsletter:
+    post:
+      tags: [Communications (B3)]
+      summary: Subscribe an email address to the Greystones & Beyond newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsletterRequest" }
+      responses:
+        "201":
+          description: Subscribed (or already subscribed—idempotent by email)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [subscribed]
+                    properties:
+                      subscribed: { type: boolean, example: true }
+              example:
+                data:
+                  subscribed: true
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /enquiries:
+    post:
+      tags: [Communications (B3)]
+      summary: Submit a contact form enquiry (/contact)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnquiryRequest" }
+      responses:
+        "201":
+          description: Enquiry recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, created_at]
+                    properties:
+                      id: { type: string, format: uuid }
+                      created_at: { type: string, format: date-time }
+              example:
+                data:
+                  id: "6ba7b813-9dad-11d1-80b4-00c04fd430c8"
+                  created_at: "2026-11-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+# ==============================================================================
+# REUSABLE COMPONENTS
+# ==============================================================================
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    SlugParam:
+      name: slug
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z0-9-]+$" }
+    CursorParam:
+      name: cursor
+      in: query
+      description: Opaque pagination cursor from previous response `meta.next_cursor`
+      schema: { type: string }
+    LimitParam:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated UUIDv4 to safely retry mutations without duplicate side effects
+      schema: { type: string, format: uuid }
+
+  responses:
+    NotFound:
+      description: Resource not found or not published
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error:
+              code: NOT_FOUND
+              message: "The requested resource could not be found."
+              request_id: "req_01j9x8k9a1b2"
+    ValidationError:
+      description: Request payload or query failed validation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: "Invalid request fields."
+              request_id: "req_01j9x8k9c3d4"
+              details:
+                - field: email
+                  issue: "Must be a valid email address"
+
+  schemas:
+    CursorMeta:
+      type: object
+      required: [next_cursor, has_more]
+      properties:
+        next_cursor: { type: [string, "null"], example: null }
+        has_more: { type: boolean, example: false }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, NOT_FOUND, CAPACITY_EXCEEDED, RATE_LIMITED, INTERNAL_ERROR]
+            message: { type: string }
+            request_id: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, issue]
+                properties:
+                  field: { type: string }
+                  issue: { type: string }
+
+    MediaAsset:
+      type: object
+      required: [id, url, alt, kind]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string, format: uri }
+        alt: { type: string }
+        width: { type: [integer, "null"] }
+        height: { type: [integer, "null"] }
+        kind: { type: string, enum: [image, video, file] }
+
+    # --- B1 Schemas ---
+    VenueSummary:
+      type: object
+      required: [id, name, locality]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: [string, "null"] }
+        locality: { type: string }
+      example:
+        id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        name: "Newtownmountkennedy Community Centre"
+        address: "Main Street, Newtownmountkennedy"
+        locality: "Newtownmountkennedy, Co. Wicklow"
+
+    TicketType:
+      type: object
+      required: [id, name, price_cents, currency, spots_remaining]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        price_cents: { type: integer, minimum: 0 }
+        currency: { type: string, enum: [EUR] }
+        spots_remaining: { type: [integer, "null"], minimum: 0 }
+      example:
+        id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        name: "General Admission"
+        price_cents: 2500
+        currency: "EUR"
+        spots_remaining: 8
+
+    EventSummary:
+      type: object
+      required: [id, slug, title, summary, starts_at, kind, membership_offer]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        cover_image: { oneOf: [{ $ref: "#/components/schemas/MediaAsset" }, { type: "null" }] }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: [string, "null"], format: date-time }
+        kind: { type: string, enum: [free_rsvp, paid_ticket, members_offer] }
+        membership_offer: { type: boolean }
+        spots_remaining: { type: [integer, "null"], minimum: 0 }
+        venue: { oneOf: [{ $ref: "#/components/schemas/VenueSummary" }, { type: "null" }] }
+      example:
+        id: "a1b2c3d4-e5f6-4789-8012-3456789abcde"
+        slug: "free-festive-pilates-community-gathering"
+        title: "Free Festive Pilates & Community Gathering"
+        summary: "An uplifting mat Pilates session followed by herbal tea and community connection."
+        cover_image:
+          id: "11111111-2222-3333-4444-555555555555"
+          url: "https://cdn.thewellnesshubireland.com/events/festive-pilates.jpg"
+          alt: "Group mat pilates session in Greystones"
+          width: 1200
+          height: 800
+          kind: "image"
+        starts_at: "2026-12-06T10:30:00Z"
+        ends_at: "2026-12-06T12:00:00Z"
+        kind: "free_rsvp"
+        membership_offer: false
+        spots_remaining: 14
+        venue:
+          id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+          name: "Newtownmountkennedy Community Centre"
+          address: "Main Street, Newtownmountkennedy"
+          locality: "Newtownmountkennedy"
+
+    EventDetail:
+      allOf:
+        - $ref: "#/components/schemas/EventSummary"
+        - type: object
+          required: [description, ticket_types]
+          properties:
+            description: { type: string }
+            ticket_types:
+              type: array
+              items: { $ref: "#/components/schemas/TicketType" }
+
+    CreateRegistrationRequest:
+      type: object
+      required: [email, name]
+      properties:
+        email: { type: string, format: email, example: "aoife@example.ie" }
+        name: { type: string, minLength: 1, maxLength: 120, example: "Aoife Murphy" }
+        ticket_type_id:
+          type: [string, "null"]
+          format: uuid
+          description: Required when `event.kind` is `paid_ticket`
+
+    Registration:
+      type: object
+      required: [id, event_id, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        event_id: { type: string, format: uuid }
+        ticket_type_id: { type: [string, "null"], format: uuid }
+        status: { type: string, enum: [confirmed, pending_payment, cancelled, waitlisted] }
+        created_at: { type: string, format: date-time }
+
+    # --- B2 Schemas ---
+    Category:
+      type: object
+      required: [id, name, slug, kind]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        kind: { type: string, enum: [practice, business, both] }
+      example:
+        id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+        name: "Pilates & Movement"
+        slug: "pilates-movement"
+        kind: "practice"
+
+    ListingSummary:
+      type: object
+      required: [id, kind, name, slug, summary, locality, featured, categories]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [practitioner, business] }
+        name: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        locality: { type: string }
+        featured: { type: boolean }
+        cover_image: { oneOf: [{ $ref: "#/components/schemas/MediaAsset" }, { type: "null" }] }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/Category" }
+      example:
+        id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+        kind: "practitioner"
+        name: "Repower Pilates & Strength"
+        slug: "repower-pilates-strength"
+        summary: "Reformer Pilates, strength training, and rehabilitation in the heart of Greystones."
+        locality: "Greystones"
+        featured: true
+        cover_image: null
+        categories:
+          - id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+            name: "Pilates & Movement"
+            slug: "pilates-movement"
+            kind: "practice"
+
+    ListingDetail:
+      allOf:
+        - $ref: "#/components/schemas/ListingSummary"
+        - type: object
+          required: [description, media]
+          properties:
+            description: { type: string }
+            phone: { type: [string, "null"], example: "+353 87 123 4567" }
+            email: { type: [string, "null"], format: email, example: "hello@repowerpilates.ie" }
+            website: { type: [string, "null"], format: uri, example: "https://repowerpilates.ie" }
+            media:
+              type: array
+              items: { $ref: "#/components/schemas/MediaAsset" }
+
+    # --- B3 Schemas ---
+    Entitlement:
+      type: object
+      required: [code, description]
+      properties:
+        code: { type: string, example: "member_rates" }
+        description: { type: string, example: "Preferential member pricing across partner studios and events" }
+
+    Plan:
+      type: object
+      required: [id, code, name, interval, price_cents, currency, benefit_copy, entitlements]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        interval: { type: string, enum: [year] }
+        price_cents: { type: integer }
+        currency: { type: string, enum: [EUR] }
+        benefit_copy:
+          type: array
+          items: { type: string }
+        entitlements:
+          type: array
+          items: { $ref: "#/components/schemas/Entitlement" }
+      example:
+        id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        code: "wellness_pass"
+        name: "Greystones & Beyond Wellness Pass"
+        interval: "year"
+        price_cents: 9900
+        currency: "EUR"
+        benefit_copy:
+          - "Exclusive member rates on local classes and workshops"
+          - "Priority access to community gatherings"
+          - "Digital membership card in the Greystones & Beyond app"
+        entitlements:
+          - code: "member_rates"
+            description: "Member pricing on eligible sessions"
+          - code: "event_offers"
+            description: "Access to members-only event tickets"
+
+    ArticleSummary:
+      type: object
+      required: [id, slug, title, excerpt, author_name, published_at, tags]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        excerpt: { type: string }
+        cover_image: { oneOf: [{ $ref: "#/components/schemas/MediaAsset" }, { type: "null" }] }
+        author_name: { type: string }
+        published_at: { type: string, format: date-time }
+        tags:
+          type: array
+          items: { type: string }
+      example:
+        id: "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
+        slug: "cold-water-dipping-greystones-cove"
+        title: "Morning Rituals at The Cove: Cold Water & Community"
+        excerpt: "Why dozens of Greystones locals gather at sunrise before work every Tuesday."
+        cover_image: null
+        author_name: "Greystones Wellness Editorial"
+        published_at: "2026-11-10T08:00:00Z"
+        tags: ["sea-swimming", "community", "greystones"]
+
+    ArticleDetail:
+      allOf:
+        - $ref: "#/components/schemas/ArticleSummary"
+        - type: object
+          required: [body]
+          properties:
+            body: { type: string, description: "Markdown or sanitized HTML content" }
+            seo_title: { type: [string, "null"] }
+            seo_description: { type: [string, "null"] }
+
+    Partner:
+      type: object
+      required: [id, name, logo, url, sort_order]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        logo: { $ref: "#/components/schemas/MediaAsset" }
+        url: { type: [string, "null"], format: uri }
+        sort_order: { type: integer }
+      example:
+        id: "6ba7b812-9dad-11d1-80b4-00c04fd430c8"
+        name: "The Irish Times — Featured"
+        logo:
+          id: "22222222-3333-4444-5555-666666666666"
+          url: "https://cdn.thewellnesshubireland.com/partners/irish-times.svg"
+          alt: "The Irish Times logo"
+          width: 240
+          height: 60
+          kind: "image"
+        url: "https://www.irishtimes.com/health/your-wellness/2025/05/12/people-felt-lonely-and-without-support-the-wellness-hub-brings-everyone-together/"
+        sort_order: 1
+
+    NewsletterRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, example: "cian@example.ie" }
+        source: { type: string, default: "site_footer", example: "homepage_form" }
+
+    EnquiryRequest:
+      type: object
+      required: [name, email, topic, body]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120, example: "Siobhán Byrne" }
+        email: { type: string, format: email, example: "siobhan@example.ie" }
+        phone: { type: [string, "null"], maxLength: 40, example: "+353 86 987 6543" }
+        topic: { type: string, enum: [experience, business, practitioner, other] }
+        body: { type: string, minLength: 10, maxLength: 4000, example: "I run a breathwork studio in Delgany and would love to join the directory." }
