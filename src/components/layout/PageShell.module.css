@@ -1,0 +1,4 @@
+.shell {
+  width: min(100% - 2rem, var(--width-content));
+  margin-inline: auto;
+}

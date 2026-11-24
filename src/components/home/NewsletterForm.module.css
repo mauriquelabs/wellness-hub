@@ -1,0 +1,36 @@
+.form {
+  max-width: 34rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  margin-bottom: var(--space-sm);
+}
+
+.body {
+  margin-bottom: var(--space-lg);
+  color: var(--color-olive-deep);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.row input {
+  flex: 1 1 16rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-olive);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.success {
+  font-weight: 600;
+  color: var(--color-forest);
+}

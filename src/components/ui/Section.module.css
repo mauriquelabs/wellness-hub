@@ -1,0 +1,29 @@
+.section {
+  padding: var(--space-3xl) var(--space-lg);
+}
+
+.inner {
+  width: min(100%, var(--width-content));
+  margin-inline: auto;
+}
+
+.paper {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.mist {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
+
+.olive {
+  background: var(--color-olive-deep);
+  color: var(--color-paper);
+}
+
+@media (max-width: 720px) {
+  .section {
+    padding: var(--space-2xl) var(--space-md);
+  }
+}

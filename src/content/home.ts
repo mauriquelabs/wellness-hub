@@ -1,0 +1,86 @@
+export const home = {
+  heroLines: ["Visit,", "Live Well,", "Explore More."],
+  photoCredit: "Photo by Niall Meehan",
+  appCta: "Get your Greystones & Beyond app",
+  bookCta: "Book and experience today",
+  upcoming: {
+    title: "Coming Up Next",
+    events: [
+      {
+        title: "Free Festive Pilates & Community Gathering",
+        date: "Sun, Dec 06",
+        place: "Newtownmountkennedy Community Centre",
+        action: "RSVP",
+        href: "/events",
+      },
+      {
+        title: "Christmas Market and Celebration at Woodstock House Druids Glen",
+        date: "Wed, Dec 09",
+        place: "Woodstock House",
+        action: "RSVP",
+        href: "/events",
+      },
+      {
+        title: "Intro to Greystones Community Rowing",
+        date: "Sat, Jan 09",
+        place: "Church Road",
+        action: "Buy Tickets",
+        href: "/events",
+      },
+      {
+        title: "Valentine's Reformer Pilates | Self-Love & Compassion",
+        date: "Fri, Feb 12",
+        place: "Repower Pilates",
+        action: "Buy Tickets",
+        href: "/events",
+        badge: "Membership Offer",
+      },
+    ],
+  },
+  pillars: {
+    title: "Our three community pillars",
+    items: [
+      {
+        name: "People",
+        text: "Practitioners, neighbours, and visitors who make Greystones feel like home.",
+      },
+      {
+        name: "Places",
+        text: "The marina, beaches, studios, and shops that hold the town's rhythm.",
+      },
+      {
+        name: "Wellbeing",
+        text: "Movement, rest, food, and the small rituals of living well by the sea.",
+      },
+    ],
+  },
+  join: {
+    title: "Ready to be part of something bigger?",
+    cta: "Join now",
+    href: "/pass",
+    body: "Whether you're a practitioner, local business, or simply seeking greater connection and a healthier, happier way of living. Be part of the Greystones Way & Beyond.",
+  },
+  partners: {
+    title: "Trusted by local business & partners including",
+    items: [
+      { name: "Shop Local Love Local", src: "/partners/shop-local.jpg" },
+      { name: "Greystones Tidy Towns", src: "/partners/tidy-towns.webp" },
+      { name: "AIB", src: "/partners/aib.webp" },
+      { name: "SuperValu Charlesland", src: "/partners/supervalu-charlesland.webp" },
+      { name: "The Happy Pear", src: "/partners/happy-pear.webp" },
+      { name: "Nature's Gold Wholefood Store", src: "/partners/natures-gold.jpg" },
+      { name: "RePower", src: "/partners/repower.webp" },
+      { name: "McCauley", src: "/partners/mccauley.webp" },
+      { name: "Druids Glen Hotel & Golf Resort", src: "/partners/druids-glen.webp" },
+      { name: "Whale Theatre Greystones", src: "/partners/whale-theatre.png" },
+    ],
+  },
+  newsletter: {
+    title: "Join our newsletter",
+    body: "Subscribe today and stay tuned for everything wellness in Greystones.",
+    submit: "Submit",
+    success: "Thanks for submitting.",
+  },
+};
+
+export type HomeEvent = (typeof home.upcoming.events)[number];
