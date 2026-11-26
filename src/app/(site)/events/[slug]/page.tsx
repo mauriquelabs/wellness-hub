@@ -8,7 +8,7 @@ import { RegistrationForm } from "@/components/events/RegistrationForm";
 import { StubPage } from "@/components/ui/StubPage";
 import { stubs } from "@/content/stubs";
 import { getEvent } from "@/lib/api/catalogue";
-import { eventAction } from "@/lib/events";
+import { asEventKind, eventAction } from "@/lib/events";
 import {
   formatEventDateTime,
   formatEuroFromCents,
@@ -112,7 +112,7 @@ async function EventDetail({
         <h2 className={catalogue.cardTitle}>{eventAction(event.kind)}</h2>
         <RegistrationForm
           eventId={event.id}
-          kind={event.kind}
+          kind={asEventKind(event.kind)}
           ticketTypes={ticketTypes}
         />
       </div>

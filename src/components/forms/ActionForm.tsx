@@ -54,6 +54,7 @@ export function Field({
   placeholder,
   maxLength,
   minLength,
+  defaultValue,
 }: {
   label: string;
   name: string;
@@ -63,6 +64,7 @@ export function Field({
   placeholder?: string;
   maxLength?: number;
   minLength?: number;
+  defaultValue?: string;
 }) {
   const id = useId();
   return (
@@ -80,6 +82,7 @@ export function Field({
         placeholder={placeholder}
         maxLength={maxLength}
         minLength={minLength}
+        defaultValue={defaultValue}
       />
     </div>
   );
@@ -91,12 +94,14 @@ export function TextAreaField({
   required,
   minLength,
   maxLength,
+  defaultValue,
 }: {
   label: string;
   name: string;
   required?: boolean;
   minLength?: number;
   maxLength?: number;
+  defaultValue?: string;
 }) {
   const id = useId();
   return (
@@ -111,6 +116,7 @@ export function TextAreaField({
         required={required}
         minLength={minLength}
         maxLength={maxLength}
+        defaultValue={defaultValue}
       />
     </div>
   );
@@ -121,11 +127,13 @@ export function SelectField({
   name,
   required,
   options,
+  defaultValue,
 }: {
   label: string;
   name: string;
   required?: boolean;
   options: { value: string; label: string }[];
+  defaultValue?: string;
 }) {
   const id = useId();
   return (
@@ -133,7 +141,13 @@ export function SelectField({
       <label className={formStyles.label} htmlFor={id}>
         {label}
       </label>
-      <select className={formStyles.select} id={id} name={name} required={required}>
+      <select
+        className={formStyles.select}
+        id={id}
+        name={name}
+        required={required}
+        defaultValue={defaultValue}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

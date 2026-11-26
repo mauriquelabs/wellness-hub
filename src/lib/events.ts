@@ -2,8 +2,15 @@ import type { HomeEvent } from "@/content/home";
 import type { EventKind, EventRead } from "@/lib/api/types";
 import { formatEventDate } from "@/lib/format";
 
-export function eventAction(kind: EventKind): string {
-  return kind === "paid_ticket" ? "Buy Tickets" : "RSVP";
+export function asEventKind(kind: string): EventKind {
+  if (kind === "paid_ticket" || kind === "members_offer" || kind === "free_rsvp") {
+    return kind;
+  }
+  return "free_rsvp";
+}
+
+export function eventAction(kind: string): string {
+  return asEventKind(kind) === "paid_ticket" ? "Buy Tickets" : "RSVP";
 }
 
 export function eventToCard(event: EventRead): HomeEvent {

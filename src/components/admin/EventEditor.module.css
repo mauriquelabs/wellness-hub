@@ -1,0 +1,123 @@
+.page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.headerRow h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 600;
+}
+
+.lede {
+  max-width: 40rem;
+  color: var(--color-olive-deep);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-white);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 25%, transparent);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 18%, transparent);
+  vertical-align: top;
+}
+
+.table th {
+  font-family: var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--color-olive-deep);
+  background: var(--color-mist);
+}
+
+.status {
+  display: inline-block;
+  font-family: var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid currentColor;
+}
+
+.statusDraft {
+  color: var(--color-olive-deep);
+}
+
+.statusPublished {
+  color: var(--color-forest);
+}
+
+.statusArchived {
+  color: #7a4a1e;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-white);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 25%, transparent);
+}
+
+.panel h2 {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.grid2 {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.wideForm {
+  display: grid;
+  gap: var(--space-md);
+  max-width: none;
+}
+
+.empty {
+  padding: var(--space-xl);
+  background: var(--color-mist);
+  color: var(--color-olive-deep);
+}
+
+.muted {
+  color: var(--color-olive-deep);
+  font-size: var(--text-sm);
+}
+
+.inlineActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
