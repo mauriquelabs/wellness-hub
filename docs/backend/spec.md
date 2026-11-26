@@ -150,13 +150,16 @@ A CRM **Contact** is the same person as `User` when they have an account. Do not
 **TicketType** (paid events)
 
 - event_id, name, price_cents, currency (`EUR`), quantity_total nullable
+- Public responses expose `spots_remaining` (nullable), not `quantity_total`
 
 **Registration**
 
 - event_id, user_id nullable, email, name
-- ticket_type_id nullable
-- status: `confirmed` \| `cancelled` \| `waitlisted` *(waitlist unverified)*
+- ticket_type_id nullable (required when `event.kind` is `paid_ticket`)
+- status: `confirmed` \| `pending_payment` \| `cancelled` \| `waitlisted` _(waitlist unverified)_
 - source: `site` \| `app` \| `admin`
+
+A B1 registration POST creates `confirmed` for `free_rsvp` and `members_offer`, or `pending_payment` for `paid_ticket`. Capacity full returns `409 CAPACITY_EXCEEDED`; the public POST does not create a waitlist row.
 
 Unverified, **out of first slice**: recurrence rules, check-in, refunds.
 
@@ -286,29 +289,46 @@ Rules to enforce in the API, not only in clients:
 
 ## 8. HTTP API
 
-Base: `/v1`. JSON. ISO-8601 timestamps in UTC; display timezone `Europe/Dublin` in clients.
+Public B1–B3 contract: [`docs/openapi.yaml`](../openapi.yaml). Base: `/v1`. JSON. ISO-8601 timestamps in UTC; display timezone `Europe/Dublin` in clients. Amounts are integer cents (`EUR`).
 
-Auth: `Authorization: Bearer` for members, practitioners, operators. Public GETs unauthenticated.
+Auth: `Authorization: Bearer` for members, practitioners, operators. Public GETs unauthenticated. Public GETs return published records only; there is no `published` query parameter.
 
-Idempotency: `Idempotency-Key` on POSTs that charge or reserve capacity.
+Pagination: opaque `cursor` plus `limit` (1–50, default 20). List responses include `meta.next_cursor` and `meta.has_more`.
 
-### Public (site + app, no login)
+Errors: FastAPI validation uses `{ detail: [{ loc, msg, type }] }` (`HTTPValidationError`). Other failures typically use `{ detail: string }`. Clients should read `detail` (string or array of `msg`) and treat HTTP 409 as capacity exceeded.
+
+Idempotency: `Idempotency-Key` (UUIDv4) is required on `POST /v1/events/{event_id}/registrations`. Other public POSTs in this slice do not require it.
+
+Local Prism mock: `http://localhost:4010` (path keys include `/v1`). Production origin: `https://api.thewellnesshubireland.com`. This site’s `API_URL` is the origin; a trailing `/v1` is stripped so both forms work.
+
+```bash
+npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010
+npx openapi-typescript docs/openapi.yaml -o src/lib/api/schema.d.ts
+```
+
+### Public (site + app, no login) — B1–B3
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/v1/events` | query: `from`, `to`, `published=true` |
+| GET | `/v1/events` | query: `from`, `to`, `membership_offer`, `cursor`, `limit` |
 | GET | `/v1/events/{slug}` | |
-| GET | `/v1/listings` | query: `kind`, `category` |
+| POST | `/v1/events/{event_id}/registrations` | RSVP / ticket hold; `Idempotency-Key` required |
+| GET | `/v1/categories` | query: `kind` (`practice` \| `business` \| `both`) |
+| GET | `/v1/listings` | query: `kind`, `category`, `featured`, `cursor`, `limit` |
 | GET | `/v1/listings/{slug}` | |
+| GET | `/v1/plans` | published membership catalogue |
+| GET | `/v1/articles` | query: `tag`, `cursor`, `limit` |
+| GET | `/v1/articles/{slug}` | |
+| GET | `/v1/partners` | homepage logos, ordered by `sort_order` |
+| POST | `/v1/newsletter` | idempotent by email |
+| POST | `/v1/enquiries` | contact form |
+
+### Later slices (B4–B6, not in the public contract yet)
+
+| Method | Path | Notes |
+| --- | --- | --- |
 | GET | `/v1/services` | published; include `booking_mode` |
 | GET | `/v1/sessions` | query: `service_id`, `from`, `to` |
-| GET | `/v1/plans` | published membership catalogue |
-| GET | `/v1/articles` | magazine |
-| GET | `/v1/articles/{slug}` | |
-| GET | `/v1/partners` | homepage logos |
-| POST | `/v1/newsletter` | |
-| POST | `/v1/enquiries` | contact form |
-| POST | `/v1/events/{id}/registrations` | RSVP; may require login later |
 
 ### Authenticated member / practitioner
 
@@ -391,6 +411,8 @@ Build the backend repo so the **site can switch off hardcoded `src/content` one 
 
 B1–B3 are enough to start feeding this site. B4–B6 are the app.
 
+This site calls the B1–B3 contract when server-only `API_URL` is set (for example `http://localhost:4010` against Prism, or `https://api.thewellnesshubireland.com` in production). Static `src/content` remains the fallback when it is unset or a catalogue request fails.
+
 ## 13. Open decisions
 
 Resolve these in the backend project; do not block B0–B3 on them.
@@ -407,7 +429,12 @@ Resolve these in the backend project; do not block B0–B3 on them.
 
 ## 14. Suggested backend repo shape
 
-Separate GitHub repository, e.g. `greystones-and-beyond-api`. This frontend depends on it only via `NEXT_PUBLIC_API_URL` (or server-side URL) when a slice goes live.
+Separate GitHub repository, e.g. `greystones-and-beyond-api`. The public B1–B3 contract lives in this site at [`docs/openapi.yaml`](../openapi.yaml). The frontend depends on the API only via server-side `API_URL` when a slice goes live.
+
+| Environment | Base URL (`API_URL`) |
+| --- | --- |
+| Local Prism mock | `http://localhost:4010` (Prism binds OpenAPI path keys, including `/v1`, to the listen origin) |
+| Production | `https://api.thewellnesshubireland.com` |
 
 A boring, sufficient stack:
 
@@ -415,8 +442,8 @@ A boring, sufficient stack:
 - migrations in-repo
 - object storage for media
 - transactional email provider
-- OpenAPI or equivalent checked into the repo as the contract for site and app
+- OpenAPI checked into the backend repo as well as this site copy
 
 Keep Wix-specific import scripts in `/scripts/wix`, not in the request path.
 
-When a slice is ready, this site replaces the matching object in `src/content/` with a fetch against `/v1/...`. Until then, static content stays the fallback.
+When `API_URL` is set, this site fetches `/v1/...` and falls back to static `src/content` if the request fails. Until then, static content stays the fallback.
