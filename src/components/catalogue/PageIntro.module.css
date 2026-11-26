@@ -1,0 +1,27 @@
+.wrap {
+  padding-block: var(--space-3xl) var(--space-xl);
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-olive);
+  margin-bottom: var(--space-md);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: var(--space-md);
+}
+
+.lede {
+  max-width: 36rem;
+  font-size: var(--text-lg);
+  color: var(--color-olive-deep);
+}
