@@ -17,7 +17,7 @@ export default function PassPage() {
   );
 }
 
-async function PassResults() {
+export async function PassResults() {
   await connection();
   const plans = await listPlans();
 

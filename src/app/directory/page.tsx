@@ -38,7 +38,7 @@ export default function DirectoryPage({
   );
 }
 
-async function DirectoryResults({
+export async function DirectoryResults({
   searchParams,
 }: {
   searchParams: PageProps<"/directory">["searchParams"];
