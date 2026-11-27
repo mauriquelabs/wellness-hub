@@ -1,20 +1,28 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { PageIntro } from "@/components/catalogue/PageIntro";
-import { PageShell } from "@/components/layout/PageShell";
+import {
+  CatalogueEmpty,
+  CatalogueMore,
+  CataloguePage,
+} from "@/components/catalogue/CataloguePage";
+import catalogue from "@/components/catalogue/CataloguePage.module.css";
 import { EventCard } from "@/components/ui/EventCard";
-import { CatalogueLoading } from "@/components/catalogue/CatalogueLoading";
 import { StubPage } from "@/components/ui/StubPage";
 import { stubs } from "@/content/stubs";
 import { listEvents } from "@/lib/api/catalogue";
 import { eventToCard } from "@/lib/events";
-import { firstParam, hrefWithQuery } from "@/lib/params";
-import catalogue from "@/components/catalogue/catalogue.module.css";
-import homeStyles from "../page.module.css";
+import { firstParam, hrefWithQuery } from "@/lib/search-params";
 
 export const metadata = { title: stubs.events.title };
 
-async function EventsList({
+export default function EventsPage({ searchParams }: PageProps<"/events">) {
+  return (
+    <Suspense fallback={<StubPage title={stubs.events.title} lede={stubs.events.lede} />}>
+      <EventsResults searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function EventsResults({
   searchParams,
 }: {
   searchParams: PageProps<"/events">["searchParams"];
@@ -23,42 +31,26 @@ async function EventsList({
   const cursor = firstParam(params.cursor);
   const result = await listEvents({ cursor, limit: 20 });
 
-  if (result.status === "unavailable") {
+  if (!result) {
     return <StubPage title={stubs.events.title} lede={stubs.events.lede} />;
   }
 
   return (
-    <main>
-      <PageShell>
-        <PageIntro title={stubs.events.title} lede={stubs.events.lede} />
-        {result.data.length === 0 ? (
-          <p className={catalogue.empty}>No published events right now.</p>
-        ) : (
-          <div className={`${homeStyles.eventGrid} ${catalogue.list}`}>
-            {result.data.map((event) => (
-              <EventCard key={event.id} {...eventToCard(event)} />
-            ))}
-          </div>
-        )}
-        {result.meta?.has_more && result.meta.next_cursor ? (
-          <p>
-            <Link
-              className={catalogue.more}
-              href={hrefWithQuery("/events", { cursor: result.meta.next_cursor })}
-            >
-              More
-            </Link>
-          </p>
-        ) : null}
-      </PageShell>
-    </main>
-  );
-}
-
-export default function EventsPage({ searchParams }: PageProps<"/events">) {
-  return (
-    <Suspense fallback={<CatalogueLoading title={stubs.events.title} lede={stubs.events.lede} />}>
-      <EventsList searchParams={searchParams} />
-    </Suspense>
+    <CataloguePage title={stubs.events.title} lede={stubs.events.lede}>
+      {result.data.length === 0 ? (
+        <CatalogueEmpty>No published events just now.</CatalogueEmpty>
+      ) : (
+        <div className={catalogue.grid}>
+          {result.data.map((event) => (
+            <EventCard key={event.id} {...eventToCard(event)} />
+          ))}
+        </div>
+      )}
+      {result.meta.has_more && result.meta.next_cursor ? (
+        <CatalogueMore
+          href={hrefWithQuery("/events", { cursor: result.meta.next_cursor })}
+        />
+      ) : null}
+    </CataloguePage>
   );
 }

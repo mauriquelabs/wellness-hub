@@ -1,45 +1,51 @@
-import { PageIntro } from "@/components/catalogue/PageIntro";
-import { PageShell } from "@/components/layout/PageShell";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { CatalogueEmpty, CataloguePage } from "@/components/catalogue/CataloguePage";
+import catalogue from "@/components/catalogue/CataloguePage.module.css";
 import { StubPage } from "@/components/ui/StubPage";
 import { stubs } from "@/content/stubs";
 import { listPlans } from "@/lib/api/catalogue";
-import { formatPrice } from "@/lib/format";
-import styles from "@/components/catalogue/catalogue.module.css";
+import { formatEuroFromCents } from "@/lib/format";
 
 export const metadata = { title: stubs.pass.title };
 
-export default async function PassPage() {
-  const result = await listPlans();
+export default function PassPage() {
+  return (
+    <Suspense fallback={<StubPage title={stubs.pass.title} lede={stubs.pass.lede} />}>
+      <PassResults />
+    </Suspense>
+  );
+}
 
-  if (result.status === "unavailable") {
+async function PassResults() {
+  await connection();
+  const plans = await listPlans();
+
+  if (!plans) {
     return <StubPage title={stubs.pass.title} lede={stubs.pass.lede} />;
   }
 
   return (
-    <main>
-      <PageShell>
-        <PageIntro title={stubs.pass.title} lede={stubs.pass.lede} />
-        {result.data.length === 0 ? (
-          <p className={styles.empty}>No membership plans are published yet.</p>
-        ) : (
-          <div className={styles.grid}>
-            {result.data.map((plan) => (
-              <article className={styles.card} key={plan.id}>
-                <p className={styles.eyebrow}>Yearly membership</p>
-                <h2 className={styles.title}>{plan.name}</h2>
-                <p className={styles.price}>
-                  {formatPrice(plan.price_cents, plan.currency)}
-                </p>
-                <ul className={styles.benefits}>
-                  {plan.benefit_copy.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        )}
-      </PageShell>
-    </main>
+    <CataloguePage title={stubs.pass.title} lede={stubs.pass.lede}>
+      {plans.length === 0 ? (
+        <CatalogueEmpty>No membership plans are published yet.</CatalogueEmpty>
+      ) : (
+        <div className={catalogue.stack}>
+          {plans.map((plan) => (
+            <article className={catalogue.card} key={plan.id}>
+              <h2 className={catalogue.cardTitle}>{plan.name}</h2>
+              <p className={catalogue.price}>
+                {formatEuroFromCents(plan.price_cents)} / {plan.interval}
+              </p>
+              <ul className={catalogue.benefits}>
+                {plan.benefit_copy.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      )}
+    </CataloguePage>
   );
 }

@@ -1,75 +1,52 @@
 "use server";
 
-import { apiPost, isApiConfigured } from "./client";
-import type { FormState } from "./form-state";
+import { apiPost, formatApiError, getApiUrl } from "./client";
 import type {
-  CreateRegistrationRequest,
-  EnquiryRequest,
-  ErrorBody,
+  EnquiryCreate,
+  EnquiryTopic,
   NewsletterRequest,
-  Registration,
+  RegistrationCreate,
 } from "./types";
 
-export type { FormState } from "./form-state";
+export type FormState =
+  | { status: "idle" }
+  | { status: "success"; message: string }
+  | { status: "error"; message: string };
 
-const NEWSLETTER_SUCCESS = "Thanks for submitting.";
-const ENQUIRY_SUCCESS = "Thanks — we have received your message.";
-const REGISTRATION_CONFIRMED = "You are registered. We look forward to seeing you.";
-const REGISTRATION_PENDING =
-  "Your place is reserved. Payment details will follow — checkout is not open yet.";
-
-function errorMessage(error: ErrorBody | null, fallback: string): string {
-  if (!error) {
-    return fallback;
-  }
-  if (!error.details?.length) {
-    return error.message;
-  }
-  const details = error.details.map((item) => `${item.field}: ${item.issue}`).join(" ");
-  return `${error.message} ${details}`;
-}
+const LOCAL_SUCCESS = "Thanks for submitting.";
 
 function readString(formData: FormData, key: string): string {
-  const value = formData.get(key);
-  return typeof value === "string" ? value.trim() : "";
+  return String(formData.get(key) ?? "").trim();
 }
 
-export async function subscribeNewsletter(
-  _previous: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const email = readString(formData, "email");
-  if (!email) {
-    return { status: "error", message: "Please enter a valid email address." };
-  }
-
-  if (!isApiConfigured()) {
-    return { status: "success", message: NEWSLETTER_SUCCESS };
-  }
-
-  const body: NewsletterRequest = {
-    email,
-    source: readString(formData, "source") || "homepage_form",
-  };
-  const result = await apiPost<{ subscribed: boolean }>("/newsletter", body);
-  if (!result.ok) {
-    return {
-      status: "error",
-      message: errorMessage(result.error, "Unable to subscribe just now. Please try again."),
-    };
-  }
-  return { status: "success", message: NEWSLETTER_SUCCESS };
-}
-
-const TOPICS = new Set<EnquiryRequest["topic"]>([
+const TOPICS = new Set<EnquiryTopic>([
   "experience",
   "business",
   "practitioner",
   "other",
 ]);
 
+export async function subscribeNewsletter(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const email = readString(formData, "email");
+  if (!email) return { status: "error", message: "Enter a valid email address." };
+
+  if (!getApiUrl()) return { status: "success", message: LOCAL_SUCCESS };
+
+  const payload: NewsletterRequest = {
+    email,
+    source: "homepage_form",
+  };
+  const result = await apiPost<{ subscribed: boolean }>("/v1/newsletter", payload);
+  if (!result) return { status: "success", message: LOCAL_SUCCESS };
+  if (result.ok) return { status: "success", message: LOCAL_SUCCESS };
+  return { status: "error", message: formatApiError(result) };
+}
+
 export async function submitEnquiry(
-  _previous: FormState,
+  _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const name = readString(formData, "name");
@@ -78,92 +55,102 @@ export async function submitEnquiry(
   const topicValue = readString(formData, "topic");
   const body = readString(formData, "body");
 
-  if (!name || name.length > 120) {
-    return { status: "error", message: "Please enter your name." };
-  }
-  if (!email) {
-    return { status: "error", message: "Please enter a valid email address." };
-  }
-  if (!TOPICS.has(topicValue as EnquiryRequest["topic"])) {
-    return { status: "error", message: "Please choose a topic." };
-  }
-  if (body.length < 10 || body.length > 4000) {
-    return { status: "error", message: "Please write a message of at least 10 characters." };
+  if (!name || !email || !TOPICS.has(topicValue as EnquiryTopic) || !body) {
+    return {
+      status: "error",
+      message: "Please complete the form with a message.",
+    };
   }
 
-  if (!isApiConfigured()) {
-    return { status: "success", message: ENQUIRY_SUCCESS };
-  }
+  if (!getApiUrl()) return { status: "success", message: LOCAL_SUCCESS };
 
-  const payload: EnquiryRequest = {
+  const payload: EnquiryCreate = {
     name,
     email,
     phone: phone || null,
-    topic: topicValue as EnquiryRequest["topic"],
+    topic: topicValue as EnquiryTopic,
     body,
   };
-  const result = await apiPost<{ id: string; created_at: string }>("/enquiries", payload);
-  if (!result.ok) {
-    return {
-      status: "error",
-      message: errorMessage(result.error, "Unable to send your message just now. Please try again."),
-    };
-  }
-  return { status: "success", message: ENQUIRY_SUCCESS };
+  const result = await apiPost<{ id: string; created_at: string }>(
+    "/v1/enquiries",
+    payload,
+  );
+  if (!result) return { status: "success", message: LOCAL_SUCCESS };
+  if (result.ok) return { status: "success", message: LOCAL_SUCCESS };
+  return { status: "error", message: formatApiError(result) };
 }
 
-export async function submitRegistration(
-  _previous: FormState,
+function registrationMessage(status: string): string {
+  if (status === "pending_payment") {
+    return "Your ticket is reserved. Payment will open here when checkout is ready.";
+  }
+  return "You're registered. We'll be in touch with the details.";
+}
+
+function registrationStatus(data: unknown, kind: string): string {
+  if (data && typeof data === "object") {
+    const record = data as { status?: unknown; data?: { status?: unknown } };
+    if (typeof record.status === "string") return record.status;
+    if (record.data && typeof record.data.status === "string") {
+      return record.data.status;
+    }
+  }
+  return kind === "paid_ticket" ? "pending_payment" : "confirmed";
+}
+
+export async function createRegistration(
+  _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const eventId = readString(formData, "event_id");
-  const kind = readString(formData, "event_kind");
+  const idempotencyKey = readString(formData, "idempotency_key");
+  const kind = readString(formData, "kind");
   const name = readString(formData, "name");
   const email = readString(formData, "email");
   const ticketTypeId = readString(formData, "ticket_type_id");
-  const idempotencyKey = readString(formData, "idempotency_key");
 
-  if (!eventId || !idempotencyKey) {
-    return { status: "error", message: "This form is missing required event details." };
+  if (!eventId || !name || !email) {
+    return { status: "error", message: "Please enter your name and email." };
   }
-  if (!name || name.length > 120) {
-    return { status: "error", message: "Please enter your name." };
-  }
-  if (!email) {
-    return { status: "error", message: "Please enter a valid email address." };
-  }
+
   if (kind === "paid_ticket" && !ticketTypeId) {
-    return { status: "error", message: "Please choose a ticket type." };
+    return { status: "error", message: "Choose a ticket type." };
   }
 
-  if (!isApiConfigured()) {
-    return { status: "success", message: REGISTRATION_CONFIRMED };
-  }
-
-  const payload: CreateRegistrationRequest = {
-    name,
-    email,
-    ticket_type_id: kind === "paid_ticket" ? ticketTypeId : null,
-  };
-  const result = await apiPost<Registration>(
-    `/events/${eventId}/registrations`,
-    payload,
-    { "Idempotency-Key": idempotencyKey },
-  );
-  if (!result.ok) {
+  if (!getApiUrl()) {
     return {
-      status: "error",
-      message: errorMessage(
-        result.error,
-        result.status === 409
-          ? "This event has reached full capacity."
-          : "Unable to complete your registration just now. Please try again.",
+      status: "success",
+      message: registrationMessage(
+        kind === "paid_ticket" ? "pending_payment" : "confirmed",
       ),
     };
   }
 
-  if (result.data.status === "pending_payment") {
-    return { status: "success", message: REGISTRATION_PENDING };
+  if (!idempotencyKey) {
+    return { status: "error", message: "Missing registration key. Refresh and try again." };
   }
-  return { status: "success", message: REGISTRATION_CONFIRMED };
+
+  const payload: RegistrationCreate = {
+    name,
+    email,
+    ticket_type_id: kind === "paid_ticket" ? ticketTypeId : null,
+    source: "site",
+  };
+
+  const result = await apiPost<unknown>(
+    `/v1/events/${eventId}/registrations`,
+    payload,
+    { "Idempotency-Key": idempotencyKey },
+  );
+
+  if (!result) {
+    return { status: "success", message: registrationMessage("confirmed") };
+  }
+  if (result.ok) {
+    return {
+      status: "success",
+      message: registrationMessage(registrationStatus(result.data, kind)),
+    };
+  }
+  return { status: "error", message: formatApiError(result) };
 }

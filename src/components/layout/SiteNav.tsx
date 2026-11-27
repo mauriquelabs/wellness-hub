@@ -2,17 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import type { NavItem } from "@/content/site";
 import styles from "./SiteNav.module.css";
 
-function NavLinks({
-  items,
-  pathname,
-}: {
-  items: NavItem[];
-  pathname: string;
-}) {
+export function SiteNavFallback({ items }: { items: NavItem[] }) {
+  return (
+    <nav className={styles.nav} aria-label="Primary">
+      <ul className={styles.list}>
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link className={styles.link} href={item.href}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function SiteNav({ items }: { items: NavItem[] }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
@@ -49,18 +60,5 @@ function NavLinks({
         })}
       </ul>
     </nav>
-  );
-}
-
-function NavWithPathname({ items }: { items: NavItem[] }) {
-  const pathname = usePathname();
-  return <NavLinks items={items} pathname={pathname} />;
-}
-
-export function SiteNav({ items }: { items: NavItem[] }) {
-  return (
-    <Suspense fallback={<NavLinks items={items} pathname="" />}>
-      <NavWithPathname items={items} />
-    </Suspense>
   );
 }

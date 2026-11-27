@@ -15,6 +15,11 @@
   cursor: pointer;
 }
 
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .primary {
   background: var(--color-olive-deep);
   color: var(--color-paper);
