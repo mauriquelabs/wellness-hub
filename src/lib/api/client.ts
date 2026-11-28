@@ -1,67 +1,31 @@
-import type { ErrorBody, MutationResult } from "./types";
+import type { ApiWriteResult } from "./types";
 
-const FETCH_TIMEOUT_MS = 8_000;
+type QueryValue = string | number | boolean | undefined | null;
 
-export function getApiUrl(): string | undefined {
+export function getApiUrl(): string | null {
   const value = process.env.API_URL?.trim();
-  return value ? value.replace(/\/$/, "") : undefined;
+  if (!value) return null;
+  return value.replace(/\/$/, "").replace(/\/v1$/, "");
 }
 
-export function isApiConfigured(): boolean {
-  return Boolean(getApiUrl());
-}
-
-export type QueryValue = string | number | boolean | undefined;
-
-function joinUrl(base: string, path: string): string {
-  const prefix = path.startsWith("/") ? path : `/${path}`;
-  return `${base}${prefix}`;
-}
-
-function toSearch(query?: Record<string, QueryValue>): string {
-  if (!query) {
-    return "";
-  }
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === "") {
-      continue;
+function buildUrl(
+  baseUrl: string,
+  path: string,
+  query?: Record<string, QueryValue>,
+): string {
+  const url = new URL(path.replace(/^\//, ""), `${baseUrl}/`);
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value === undefined || value === null || value === "") continue;
+      url.searchParams.set(key, String(value));
     }
-    params.set(key, String(value));
   }
-  const serialized = params.toString();
-  return serialized ? `?${serialized}` : "";
-}
-
-function readError(payload: unknown): ErrorBody | null {
-  if (!payload || typeof payload !== "object" || !("error" in payload)) {
-    return null;
-  }
-
-  const error = (payload as { error?: unknown }).error;
-  if (!error || typeof error !== "object") {
-    return null;
-  }
-
-  const record = error as Record<string, unknown>;
-  if (
-    typeof record.code !== "string" ||
-    typeof record.message !== "string" ||
-    typeof record.request_id !== "string"
-  ) {
-    return null;
-  }
-
-  return error as ErrorBody;
+  return url.toString();
 }
 
 async function parseJson(response: Response): Promise<unknown> {
   const text = await response.text();
-  if (!text) {
-    return null;
-  }
-
+  if (!text) return null;
   try {
     return JSON.parse(text) as unknown;
   } catch {
@@ -69,78 +33,98 @@ async function parseJson(response: Response): Promise<unknown> {
   }
 }
 
-async function request(
-  method: "GET" | "POST",
-  path: string,
-  options: {
-    query?: Record<string, QueryValue>;
-    body?: unknown;
-    headers?: Record<string, string>;
-    baseUrl?: string;
-  } = {},
-): Promise<{ status: number; payload: unknown } | null> {
-  const base = options.baseUrl ?? getApiUrl();
-  if (!base) {
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(`${joinUrl(base, path)}${toSearch(options.query)}`, {
-      method,
-      headers: {
-        Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...options.headers,
-      },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-      signal: controller.signal,
-      ...(method === "POST" ? { cache: "no-store" as const } : {}),
-    });
-    const payload = await parseJson(response);
-    return { status: response.status, payload };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function apiGet<T>(
+export async function apiGet(
+  baseUrl: string,
   path: string,
   query?: Record<string, QueryValue>,
-  baseUrl?: string,
-): Promise<{ status: number; payload: T } | null> {
-  const result = await request("GET", path, { query, baseUrl });
-  if (!result) {
+): Promise<{ status: number; body: unknown } | null> {
+  try {
+    const response = await fetch(buildUrl(baseUrl, path, query), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    const body = await parseJson(response);
+    return { status: response.status, body };
+  } catch {
     return null;
   }
-  return { status: result.status, payload: result.payload as T };
 }
 
 export async function apiPost<T>(
   path: string,
-  body: unknown,
+  payload: unknown,
   headers?: Record<string, string>,
-): Promise<MutationResult<T>> {
-  const result = await request("POST", path, { body, headers });
-  if (!result) {
-    return { ok: false, status: null, error: null };
-  }
+): Promise<ApiWriteResult<T> | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
 
-  if (result.status >= 200 && result.status < 300) {
-    const payload = result.payload as { data?: T } | null;
-    if (!payload || typeof payload !== "object" || !("data" in payload)) {
-      return { ok: false, status: result.status, error: null };
+  try {
+    const response = await fetch(buildUrl(baseUrl, path), {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...headers,
+      },
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(response);
+
+    if (response.ok) {
+      const data =
+        body && typeof body === "object" && "data" in body
+          ? (body as { data: T }).data
+          : (body as T);
+      return { ok: true, data };
     }
-    return { ok: true, data: payload.data as T };
+
+    return { ok: false, status: response.status, body };
+  } catch {
+    return { ok: false, status: 0, body: null };
+  }
+}
+
+function messageFromBody(body: unknown): string | null {
+  if (!body || typeof body !== "object") return null;
+  const record = body as Record<string, unknown>;
+
+  if (typeof record.detail === "string" && record.detail) return record.detail;
+  if (Array.isArray(record.detail)) {
+    const messages = record.detail
+      .map((item) => {
+        if (item && typeof item === "object" && "msg" in item) {
+          return String((item as { msg: unknown }).msg);
+        }
+        return typeof item === "string" ? item : "";
+      })
+      .filter(Boolean);
+    if (messages.length) return messages.join(" ");
   }
 
-  return {
-    ok: false,
-    status: result.status,
-    error: readError(result.payload),
-  };
+  if (record.error && typeof record.error === "object") {
+    const error = record.error as {
+      message?: unknown;
+      details?: { issue?: string }[];
+    };
+    if (error.details?.length) {
+      return error.details.map((detail) => detail.issue).filter(Boolean).join(" ");
+    }
+    if (typeof error.message === "string" && error.message) return error.message;
+  }
+
+  if (typeof record.message === "string" && record.message) return record.message;
+  return null;
+}
+
+export function formatApiError(
+  result: Extract<ApiWriteResult<unknown>, { ok: false }>,
+): string {
+  const fromBody = messageFromBody(result.body);
+  if (fromBody) return fromBody;
+  if (result.status === 0) {
+    return "The request could not be sent. Try again shortly.";
+  }
+  if (result.status === 409) return "This event has reached full capacity.";
+  if (result.status === 429) return "Please wait a moment and try again.";
+  return "Something went wrong. Try again shortly.";
 }

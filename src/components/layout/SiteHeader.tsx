@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { BrandLockup } from "@/components/brand/BrandLockup";
 import type { NavItem } from "@/content/site";
-import { SiteNav } from "./SiteNav";
+import { SiteNav, SiteNavFallback } from "./SiteNav";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader({
@@ -28,7 +29,9 @@ export function SiteHeader({
             lifestyleSrc={lifestyleSrc}
           />
         </Link>
-        <SiteNav items={items} />
+        <Suspense fallback={<SiteNavFallback items={items} />}>
+          <SiteNav items={items} />
+        </Suspense>
       </div>
     </header>
   );

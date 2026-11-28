@@ -1,0 +1,45 @@
+.form {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 34rem;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-olive-deep);
+}
+
+.input,
+.select,
+.textarea {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-olive);
+  border-radius: 0.75rem;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.error {
+  color: #8a2a2a;
+  font-weight: 600;
+}
+
+.success {
+  font-weight: 600;
+  color: var(--color-forest);
+}

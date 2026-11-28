@@ -1,29 +1,46 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { PageShell } from "@/components/layout/PageShell";
-import { DynamicMarker } from "@/components/layout/DynamicMarker";
-import { RegistrationForm } from "@/components/forms/RegistrationForm";
-import { MediaImage } from "@/components/media/MediaImage";
-import { CatalogueLoading } from "@/components/catalogue/CatalogueLoading";
+import { CataloguePage } from "@/components/catalogue/CataloguePage";
+import catalogue from "@/components/catalogue/CataloguePage.module.css";
+import { CoverImage } from "@/components/ui/CoverImage";
+import { RegistrationForm } from "@/components/events/RegistrationForm";
 import { StubPage } from "@/components/ui/StubPage";
 import { stubs } from "@/content/stubs";
 import { getEvent } from "@/lib/api/catalogue";
-import { eventActionLabel } from "@/lib/events";
-import { formatEventDateTime, formatPrice } from "@/lib/format";
-import styles from "@/components/catalogue/detail.module.css";
+import { eventAction } from "@/lib/events";
+import {
+  formatEventDateTime,
+  formatEuroFromCents,
+  formatSpotsRemaining,
+} from "@/lib/format";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/events/[slug]">) {
+}: PageProps<"/events/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const result = await getEvent(slug);
-  if (result.status !== "ok") {
-    return { title: stubs.events.title };
-  }
-  return { title: result.data.title };
+  if (result.status !== "ok") return { title: stubs.events.title };
+  return { title: result.data.title, description: result.data.summary };
 }
 
-async function EventContent({
+export default function EventDetailPage({
+  params,
+}: PageProps<"/events/[slug]">) {
+  return (
+    <Suspense
+      fallback={
+        <CataloguePage title={stubs.events.title} lede={stubs.events.lede}>
+          <p>Loading event…</p>
+        </CataloguePage>
+      }
+    >
+      <EventDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function EventDetail({
   params,
 }: {
   params: PageProps<"/events/[slug]">["params"];
@@ -31,87 +48,74 @@ async function EventContent({
   const { slug } = await params;
   const result = await getEvent(slug);
 
-  if (result.status === "not_found") {
-    notFound();
-  }
-
+  if (result.status === "not_found") notFound();
   if (result.status === "unavailable") {
     return (
       <StubPage
+        label="Temporarily unavailable"
         title={stubs.events.title}
-        lede="This event is temporarily unavailable. Please try again shortly."
+        lede="This event could not be loaded. Try again shortly."
       />
     );
   }
 
   const event = result.data;
-  const spots =
-    event.spots_remaining === null || event.spots_remaining === undefined
-      ? null
-      : event.spots_remaining;
+  const ticketTypes = event.ticket_types ?? [];
+  const spots = formatSpotsRemaining(event.spots_remaining);
+  const venueLine = event.venue
+    ? [event.venue.name, event.venue.address, event.venue.locality]
+        .filter(Boolean)
+        .join(", ")
+    : "To be confirmed";
 
   return (
-    <main>
-      <PageShell>
-        <article className={styles.wrap}>
-          {event.cover_image ? (
-            <MediaImage asset={event.cover_image} className={styles.cover} />
-          ) : null}
-          <header className={styles.meta}>
-            <p className={styles.eyebrow}>{formatEventDateTime(event.starts_at)}</p>
-            {event.membership_offer ? (
-              <p className={styles.eyebrow}>Membership Offer</p>
-            ) : null}
-            <h1 className={styles.title}>{event.title}</h1>
-            <p className={styles.lede}>{event.summary}</p>
-            <p className={styles.place}>
-              {event.venue
-                ? [event.venue.name, event.venue.address, event.venue.locality]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "To be confirmed"}
-            </p>
-            {spots === null ? null : (
-              <p className={styles.place}>
-                {spots === 0 ? "Sold out" : `${spots} spots remaining`}
-              </p>
-            )}
-          </header>
-          <p className={styles.copy}>{event.description}</p>
-          {event.ticket_types.length > 0 ? (
-            <ul className={styles.tickets}>
-              {event.ticket_types.map((ticket) => (
-                <li className={styles.ticket} key={ticket.id}>
-                  <span>{ticket.name}</span>
-                  <span>
-                    {formatPrice(ticket.price_cents, ticket.currency)}
-                    {ticket.spots_remaining === null
-                      ? ""
-                      : ` · ${ticket.spots_remaining} left`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <section>
-            <h2 className={styles.eyebrow}>{eventActionLabel(event.kind)}</h2>
-            <RegistrationForm event={event} />
-          </section>
-        </article>
-      </PageShell>
-    </main>
-  );
-}
-
-export default function EventPage({ params }: PageProps<"/events/[slug]">) {
-  return (
-    <>
-      <DynamicMarker />
-      <Suspense
-        fallback={<CatalogueLoading title={stubs.events.title} lede={stubs.events.lede} />}
-      >
-        <EventContent params={params} />
-      </Suspense>
-    </>
+    <CataloguePage title={event.title} lede={event.summary}>
+      {event.cover_image ? (
+        <CoverImage
+          src={event.cover_image.url}
+          alt={event.cover_image.alt}
+          className={catalogue.cover}
+        />
+      ) : null}
+      <div className={catalogue.detail}>
+        <p className={catalogue.meta}>{formatEventDateTime(event.starts_at)}</p>
+        {event.ends_at ? (
+          <p className={catalogue.meta}>Until {formatEventDateTime(event.ends_at)}</p>
+        ) : null}
+        <p>{venueLine}</p>
+        {spots ? <p className={catalogue.meta}>{spots}</p> : null}
+        {event.membership_offer ? (
+          <p className={catalogue.meta}>Membership Offer</p>
+        ) : null}
+        <div className={catalogue.body}>
+          <p>{event.description}</p>
+        </div>
+        {ticketTypes.length > 0 ? (
+          <div className={catalogue.tickets}>
+            {ticketTypes.map((ticket) => (
+              <article className={catalogue.ticket} key={ticket.id}>
+                <p className={catalogue.cardTitle}>{ticket.name}</p>
+                <p className={catalogue.price}>
+                  {ticket.price_cents === 0
+                    ? "Free"
+                    : formatEuroFromCents(ticket.price_cents)}
+                </p>
+                {formatSpotsRemaining(ticket.spots_remaining) ? (
+                  <p className={catalogue.cardMeta}>
+                    {formatSpotsRemaining(ticket.spots_remaining)}
+                  </p>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        ) : null}
+        <h2 className={catalogue.cardTitle}>{eventAction(event.kind)}</h2>
+        <RegistrationForm
+          eventId={event.id}
+          kind={event.kind}
+          ticketTypes={ticketTypes}
+        />
+      </div>
+    </CataloguePage>
   );
 }

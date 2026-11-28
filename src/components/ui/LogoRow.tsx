@@ -1,23 +1,17 @@
 import Image from "next/image";
+import { CoverImage } from "@/components/ui/CoverImage";
 import styles from "./LogoRow.module.css";
 
 export type Logo = {
   name: string;
   src: string;
   href?: string | null;
+  remote?: boolean;
 };
 
-function isRemote(src: string) {
-  return src.startsWith("http://") || src.startsWith("https://");
-}
-
 function LogoImage({ item }: { item: Logo }) {
-  if (isRemote(item.src)) {
-    return (
-      // Partner logos from the API may be SVG.
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={item.src} alt={item.name} className={styles.image} />
-    );
+  if (item.remote) {
+    return <CoverImage src={item.src} alt={item.name} className={styles.image} />;
   }
 
   return (
@@ -37,7 +31,7 @@ export function LogoRow({ items }: { readonly items: readonly Logo[] }) {
       {items.map((item) => (
         <li className={styles.item} key={item.name}>
           {item.href ? (
-            <a href={item.href} rel="noreferrer noopener">
+            <a href={item.href} target="_blank" rel="noreferrer noopener">
               <LogoImage item={item} />
             </a>
           ) : (

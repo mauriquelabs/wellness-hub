@@ -1,21 +1,19 @@
 import { cacheLife } from "next/cache";
-import { apiGet, getApiUrl, type QueryValue } from "./client";
+import { apiGet, getApiUrl } from "./client";
 import type {
-  ArticleDetail,
-  ArticleSummary,
-  Category,
-  CursorMeta,
-  EventDetail,
-  EventSummary,
-  ListingDetail,
-  ListingSummary,
-  ListResult,
-  Partner,
-  Plan,
+  ArticleRead,
+  CategoryKind,
+  CategoryRead,
+  CursorPage,
+  EventRead,
+  ListingKind,
+  ListingRead,
+  PartnerRead,
+  PlanRead,
   ResourceResult,
 } from "./types";
 
-export type EventListQuery = {
+type EventsQuery = {
   from?: string;
   to?: string;
   membership_offer?: boolean;
@@ -23,217 +21,215 @@ export type EventListQuery = {
   limit?: number;
 };
 
-export type ListingListQuery = {
-  kind?: "practitioner" | "business";
+type ListingsQuery = {
+  kind?: ListingKind;
   category?: string;
   featured?: boolean;
   cursor?: string;
   limit?: number;
 };
 
-export type ArticleListQuery = {
+type ArticlesQuery = {
   tag?: string;
   cursor?: string;
   limit?: number;
 };
 
-type Envelope<T> = { data: T; meta?: CursorMeta };
-
-async function listResource<T>(
-  apiUrl: string,
-  path: string,
-  query?: Record<string, QueryValue>,
-): Promise<ListResult<T>> {
-  if (!apiUrl) {
-    return { status: "unavailable" };
+function asCursorPage<T>(body: unknown): CursorPage<T> | null {
+  if (!body || typeof body !== "object") return null;
+  const record = body as { data?: unknown; meta?: unknown };
+  if (!Array.isArray(record.data) || !record.meta || typeof record.meta !== "object") {
+    return null;
   }
-
-  const result = await apiGet<Envelope<T[]>>(path, query, apiUrl);
-  if (!result || result.status < 200 || result.status >= 300) {
-    return { status: "unavailable" };
-  }
-
-  const payload = result.payload;
-  if (!payload || !Array.isArray(payload.data)) {
-    return { status: "unavailable" };
-  }
-
-  return { status: "ok", data: payload.data, meta: payload.meta };
+  const meta = record.meta as { next_cursor?: unknown; has_more?: unknown };
+  return {
+    data: record.data as T[],
+    meta: {
+      next_cursor: typeof meta.next_cursor === "string" ? meta.next_cursor : null,
+      has_more: Boolean(meta.has_more),
+    },
+  };
 }
 
-async function getResource<T>(
-  apiUrl: string,
+function asDataArray<T>(body: unknown): T[] | null {
+  if (!body || typeof body !== "object") return null;
+  const record = body as { data?: unknown };
+  return Array.isArray(record.data) ? (record.data as T[]) : null;
+}
+
+function asData<T>(body: unknown): T | null {
+  if (!body || typeof body !== "object" || !("data" in body)) return null;
+  return (body as { data: T }).data ?? null;
+}
+
+async function readCursorPage<T>(
+  baseUrl: string,
+  path: string,
+  query?: Record<string, string | number | boolean | undefined>,
+): Promise<CursorPage<T> | null> {
+  const response = await apiGet(baseUrl, path, query);
+  if (!response || response.status < 200 || response.status >= 300) return null;
+  return asCursorPage<T>(response.body);
+}
+
+async function readDataArray<T>(
+  baseUrl: string,
+  path: string,
+  query?: Record<string, string | number | boolean | undefined>,
+): Promise<T[] | null> {
+  const response = await apiGet(baseUrl, path, query);
+  if (!response || response.status < 200 || response.status >= 300) return null;
+  return asDataArray<T>(response.body);
+}
+
+async function readResource<T>(
+  baseUrl: string,
   path: string,
 ): Promise<ResourceResult<T>> {
-  if (!apiUrl) {
+  const response = await apiGet(baseUrl, path);
+  if (!response) return { status: "unavailable" };
+  if (response.status === 404) return { status: "not_found" };
+  if (response.status < 200 || response.status >= 300) {
     return { status: "unavailable" };
   }
-
-  const result = await apiGet<Envelope<T>>(path, undefined, apiUrl);
-  if (!result) {
-    return { status: "unavailable" };
-  }
-  if (result.status === 404) {
-    return { status: "not_found" };
-  }
-  if (result.status < 200 || result.status >= 300) {
-    return { status: "unavailable" };
-  }
-  if (!result.payload || typeof result.payload !== "object" || !("data" in result.payload)) {
-    return { status: "unavailable" };
-  }
-  return { status: "ok", data: result.payload.data };
+  const data = asData<T>(response.body);
+  if (!data) return { status: "unavailable" };
+  return { status: "ok", data };
 }
 
-function apiUrlArg(): string {
-  return getApiUrl() ?? "";
-}
-
-export async function listEvents(
-  query: EventListQuery = {},
-): Promise<ListResult<EventSummary>> {
-  return listEventsCached(apiUrlArg(), query);
-}
-
-async function listEventsCached(
-  apiUrl: string,
-  query: EventListQuery,
-): Promise<ListResult<EventSummary>> {
+async function cachedEvents(baseUrl: string, query: EventsQuery) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<EventSummary>(apiUrl, "/events", query);
+  return readCursorPage<EventRead>(baseUrl, "/v1/events", query);
 }
 
-export async function listUpcomingEvents(
-  limit = 4,
-): Promise<ListResult<EventSummary>> {
-  return listUpcomingEventsCached(apiUrlArg(), limit);
-}
-
-async function listUpcomingEventsCached(
-  apiUrl: string,
-  limit: number,
-): Promise<ListResult<EventSummary>> {
+async function cachedUpcomingEvents(baseUrl: string, limit: number) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  const from = new Date();
-  from.setUTCMinutes(0, 0, 0);
-  return listResource<EventSummary>(apiUrl, "/events", {
-    from: from.toISOString(),
+  return readCursorPage<EventRead>(baseUrl, "/v1/events", {
+    from: new Date().toISOString(),
     limit,
   });
 }
 
-export async function getEvent(
-  slug: string,
-): Promise<ResourceResult<EventDetail>> {
-  return getEventCached(apiUrlArg(), slug);
-}
-
-async function getEventCached(
-  apiUrl: string,
-  slug: string,
-): Promise<ResourceResult<EventDetail>> {
+async function cachedEvent(baseUrl: string, slug: string) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return getResource<EventDetail>(apiUrl, `/events/${slug}`);
+  return readResource<EventRead>(baseUrl, `/v1/events/${slug}`);
+}
+
+async function cachedCategories(baseUrl: string, kind?: CategoryKind) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readDataArray<CategoryRead>(baseUrl, "/v1/categories", { kind });
+}
+
+async function cachedListings(baseUrl: string, query: ListingsQuery) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readCursorPage<ListingRead>(baseUrl, "/v1/listings", query);
+}
+
+async function cachedListing(baseUrl: string, slug: string) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readResource<ListingRead>(baseUrl, `/v1/listings/${slug}`);
+}
+
+async function cachedPlans(baseUrl: string) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readDataArray<PlanRead>(baseUrl, "/v1/plans");
+}
+
+async function cachedArticles(baseUrl: string, query: ArticlesQuery) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readCursorPage<ArticleRead>(baseUrl, "/v1/articles", query);
+}
+
+async function cachedArticle(baseUrl: string, slug: string) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readResource<ArticleRead>(baseUrl, `/v1/articles/${slug}`);
+}
+
+async function cachedPartners(baseUrl: string) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return readDataArray<PartnerRead>(baseUrl, "/v1/partners");
+}
+
+export async function listEvents(
+  query: EventsQuery = {},
+): Promise<CursorPage<EventRead> | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedEvents(baseUrl, query);
+}
+
+export async function listUpcomingEvents(
+  limit = 4,
+): Promise<CursorPage<EventRead> | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedUpcomingEvents(baseUrl, limit);
+}
+
+export async function getEvent(slug: string): Promise<ResourceResult<EventRead>> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return { status: "unavailable" };
+  return cachedEvent(baseUrl, slug);
 }
 
 export async function listCategories(
-  kind?: Category["kind"],
-): Promise<ListResult<Category>> {
-  return listCategoriesCached(apiUrlArg(), kind ?? "");
-}
-
-async function listCategoriesCached(
-  apiUrl: string,
-  kind: string,
-): Promise<ListResult<Category>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<Category>(
-    apiUrl,
-    "/categories",
-    kind ? { kind } : undefined,
-  );
+  kind?: CategoryKind,
+): Promise<CategoryRead[] | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedCategories(baseUrl, kind);
 }
 
 export async function listListings(
-  query: ListingListQuery = {},
-): Promise<ListResult<ListingSummary>> {
-  return listListingsCached(apiUrlArg(), query);
-}
-
-async function listListingsCached(
-  apiUrl: string,
-  query: ListingListQuery,
-): Promise<ListResult<ListingSummary>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<ListingSummary>(apiUrl, "/listings", query);
+  query: ListingsQuery = {},
+): Promise<CursorPage<ListingRead> | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedListings(baseUrl, query);
 }
 
 export async function getListing(
   slug: string,
-): Promise<ResourceResult<ListingDetail>> {
-  return getListingCached(apiUrlArg(), slug);
+): Promise<ResourceResult<ListingRead>> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return { status: "unavailable" };
+  return cachedListing(baseUrl, slug);
 }
 
-async function getListingCached(
-  apiUrl: string,
-  slug: string,
-): Promise<ResourceResult<ListingDetail>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return getResource<ListingDetail>(apiUrl, `/listings/${slug}`);
-}
-
-export async function listPlans(): Promise<ListResult<Plan>> {
-  return listPlansCached(apiUrlArg());
-}
-
-async function listPlansCached(apiUrl: string): Promise<ListResult<Plan>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<Plan>(apiUrl, "/plans");
+export async function listPlans(): Promise<PlanRead[] | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedPlans(baseUrl);
 }
 
 export async function listArticles(
-  query: ArticleListQuery = {},
-): Promise<ListResult<ArticleSummary>> {
-  return listArticlesCached(apiUrlArg(), query);
-}
-
-async function listArticlesCached(
-  apiUrl: string,
-  query: ArticleListQuery,
-): Promise<ListResult<ArticleSummary>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<ArticleSummary>(apiUrl, "/articles", query);
+  query: ArticlesQuery = {},
+): Promise<CursorPage<ArticleRead> | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedArticles(baseUrl, query);
 }
 
 export async function getArticle(
   slug: string,
-): Promise<ResourceResult<ArticleDetail>> {
-  return getArticleCached(apiUrlArg(), slug);
+): Promise<ResourceResult<ArticleRead>> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return { status: "unavailable" };
+  return cachedArticle(baseUrl, slug);
 }
 
-async function getArticleCached(
-  apiUrl: string,
-  slug: string,
-): Promise<ResourceResult<ArticleDetail>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return getResource<ArticleDetail>(apiUrl, `/articles/${slug}`);
-}
-
-export async function listPartners(): Promise<ListResult<Partner>> {
-  return listPartnersCached(apiUrlArg());
-}
-
-async function listPartnersCached(apiUrl: string): Promise<ListResult<Partner>> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return listResource<Partner>(apiUrl, "/partners");
+export async function listPartners(): Promise<PartnerRead[] | null> {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) return null;
+  return cachedPartners(baseUrl);
 }

@@ -1,15 +1,21 @@
 const DUBLIN = "Europe/Dublin";
 
-export function formatEventDate(iso: string): string {
+export function formatEventDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-US", {
     weekday: "short",
     month: "short",
     day: "2-digit",
     timeZone: DUBLIN,
-  }).format(new Date(iso));
+  }).format(date);
 }
 
-export function formatEventDateTime(iso: string): string {
+export function formatEventDateTime(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-IE", {
     weekday: "long",
     day: "numeric",
@@ -18,21 +24,19 @@ export function formatEventDateTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: DUBLIN,
-  }).format(new Date(iso));
+  }).format(date);
 }
 
-export function formatPrice(cents: number, currency = "EUR"): string {
+export function formatEuroFromCents(cents: number): string {
   return new Intl.NumberFormat("en-IE", {
     style: "currency",
-    currency,
+    currency: "EUR",
   }).format(cents / 100);
 }
 
-export function formatPublishedDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-IE", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: DUBLIN,
-  }).format(new Date(iso));
+export function formatSpotsRemaining(spots: number | null | undefined): string | null {
+  if (spots === null || spots === undefined) return null;
+  if (spots === 0) return "Sold out";
+  if (spots === 1) return "1 spot remaining";
+  return `${spots} spots remaining`;
 }

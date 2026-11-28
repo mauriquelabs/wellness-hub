@@ -1,11 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { subscribeNewsletter } from "@/lib/api/actions";
-import { idleFormState } from "@/lib/api/form-state";
 import { Button } from "@/components/ui/Button";
+import { subscribeNewsletter, type FormState } from "@/lib/api/actions";
+import formStyles from "@/components/ui/Form.module.css";
 import styles from "./NewsletterForm.module.css";
-import fieldStyles from "@/components/forms/fields.module.css";
 
 export function NewsletterForm({
   title,
@@ -18,20 +17,17 @@ export function NewsletterForm({
   submit: string;
   success: string;
 }) {
-  const [state, action, pending] = useActionState(
-    subscribeNewsletter,
-    idleFormState,
-  );
-  const done = state.status === "success";
+  const [state, action, pending] = useActionState(subscribeNewsletter, {
+    status: "idle",
+  } satisfies FormState);
 
   return (
     <form className={styles.form} action={action}>
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.body}>{body}</p>
-      <input type="hidden" name="source" value="homepage_form" />
-      {done ? (
+      {state.status === "success" ? (
         <p className={styles.success} role="status">
-          {state.message || success}
+          {success}
         </p>
       ) : (
         <>
@@ -52,7 +48,7 @@ export function NewsletterForm({
             </Button>
           </div>
           {state.status === "error" ? (
-            <p className={fieldStyles.error} role="alert">
+            <p className={formStyles.error} role="alert">
               {state.message}
             </p>
           ) : null}

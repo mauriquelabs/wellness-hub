@@ -150,16 +150,16 @@ A CRM **Contact** is the same person as `User` when they have an account. Do not
 **TicketType** (paid events)
 
 - event_id, name, price_cents, currency (`EUR`), quantity_total nullable
-- public responses expose `spots_remaining` (nullable), not `quantity_total`
+- Public responses expose `spots_remaining` (nullable), not `quantity_total`
 
 **Registration**
 
 - event_id, user_id nullable, email, name
-- ticket_type_id nullable (required on create when `event.kind` is `paid_ticket`)
+- ticket_type_id nullable (required when `event.kind` is `paid_ticket`)
 - status: `confirmed` \| `pending_payment` \| `cancelled` \| `waitlisted` _(waitlist unverified)_
 - source: `site` \| `app` \| `admin`
 
-A capacity-limited event that cannot accept the registration returns `409 CAPACITY_EXCEEDED`. B1 does not create a waitlist row. `members_offer` registers like `free_rsvp`.
+A B1 registration POST creates `confirmed` for `free_rsvp` and `members_offer`, or `pending_payment` for `paid_ticket`. Capacity full returns `409 CAPACITY_EXCEEDED`; the public POST does not create a waitlist row.
 
 Unverified, **out of first slice**: recurrence rules, check-in, refunds.
 
@@ -289,15 +289,22 @@ Rules to enforce in the API, not only in clients:
 
 ## 8. HTTP API
 
-The B1–B3 public contract is [`docs/openapi.yaml`](../openapi.yaml). Base: `/v1`. JSON. ISO-8601 timestamps in UTC; display timezone `Europe/Dublin` in clients. Amounts are integer cents (`EUR`).
+Public B1–B3 contract: [`docs/openapi.yaml`](../openapi.yaml). Base: `/v1`. JSON. ISO-8601 timestamps in UTC; display timezone `Europe/Dublin` in clients. Amounts are integer cents (`EUR`).
 
-Auth: `Authorization: Bearer` for members, practitioners, operators. Public GETs unauthenticated. Public list and detail endpoints return **published** records only — there is no `published` query parameter.
+Auth: `Authorization: Bearer` for members, practitioners, operators. Public GETs unauthenticated. Public GETs return published records only; there is no `published` query parameter.
 
-Paginated GETs accept `cursor` (opaque, from `meta.next_cursor`) and `limit` (1–50, default 20). Response `meta` is `{ next_cursor, has_more }`.
+Pagination: opaque `cursor` plus `limit` (1–50, default 20). List responses include `meta.next_cursor` and `meta.has_more`.
 
-Idempotency: `Idempotency-Key` (UUIDv4) is required on `POST /v1/events/{id}/registrations`. Other public POSTs in B1–B3 do not take this header (`/newsletter` is idempotent by email).
+Errors: FastAPI validation uses `{ detail: [{ loc, msg, type }] }` (`HTTPValidationError`). Other failures typically use `{ detail: string }`. Clients should read `detail` (string or array of `msg`) and treat HTTP 409 as capacity exceeded.
 
-Errors use `{ error: { code, message, request_id, details? } }` with `code` one of `VALIDATION_ERROR`, `NOT_FOUND`, `CAPACITY_EXCEEDED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
+Idempotency: `Idempotency-Key` (UUIDv4) is required on `POST /v1/events/{event_id}/registrations`. Other public POSTs in this slice do not require it.
+
+Local Prism mock: `http://localhost:4010` (path keys include `/v1`). Production origin: `https://api.thewellnesshubireland.com`. This site’s `API_URL` is the origin; a trailing `/v1` is stripped so both forms work.
+
+```bash
+npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010
+npx openapi-typescript docs/openapi.yaml -o src/lib/api/schema.d.ts
+```
 
 ### Public (site + app, no login) — B1–B3
 
@@ -305,18 +312,18 @@ Errors use `{ error: { code, message, request_id, details? } }` with `code` one 
 | --- | --- | --- |
 | GET | `/v1/events` | query: `from`, `to`, `membership_offer`, `cursor`, `limit` |
 | GET | `/v1/events/{slug}` | |
-| POST | `/v1/events/{id}/registrations` | RSVP or reserve; `Idempotency-Key` required |
+| POST | `/v1/events/{event_id}/registrations` | RSVP / ticket hold; `Idempotency-Key` required |
 | GET | `/v1/categories` | query: `kind` (`practice` \| `business` \| `both`) |
-| GET | `/v1/listings` | query: `kind`, `category` (slug), `featured`, `cursor`, `limit` |
+| GET | `/v1/listings` | query: `kind`, `category`, `featured`, `cursor`, `limit` |
 | GET | `/v1/listings/{slug}` | |
 | GET | `/v1/plans` | published membership catalogue |
 | GET | `/v1/articles` | query: `tag`, `cursor`, `limit` |
 | GET | `/v1/articles/{slug}` | |
 | GET | `/v1/partners` | homepage logos, ordered by `sort_order` |
-| POST | `/v1/newsletter` | |
+| POST | `/v1/newsletter` | idempotent by email |
 | POST | `/v1/enquiries` | contact form |
 
-### Later slices (not in `docs/openapi.yaml` yet)
+### Later slices (B4–B6, not in the public contract yet)
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -404,7 +411,7 @@ Build the backend repo so the **site can switch off hardcoded `src/content` one 
 
 B1–B3 are enough to start feeding this site. B4–B6 are the app.
 
-This site calls the B1–B3 contract when server-only `API_URL` is set (for example `http://localhost:4010` against Prism, which serves OpenAPI paths at the host root, or `https://api.thewellnesshubireland.com/v1` in production). Static `src/content` remains the fallback when `API_URL` is unset or the request fails. An empty `200` catalogue is a real empty state, not a fallback.
+This site calls the B1–B3 contract when server-only `API_URL` is set (for example `http://localhost:4010` against Prism, or `https://api.thewellnesshubireland.com` in production). Static `src/content` remains the fallback when it is unset or a catalogue request fails.
 
 ## 13. Open decisions
 
@@ -422,14 +429,12 @@ Resolve these in the backend project; do not block B0–B3 on them.
 
 ## 14. Suggested backend repo shape
 
-Separate GitHub repository, e.g. `greystones-and-beyond-api`. The site copy of the public contract is [`docs/openapi.yaml`](../openapi.yaml). This frontend depends on it only via server-only `API_URL` when a slice goes live.
+Separate GitHub repository, e.g. `greystones-and-beyond-api`. The public B1–B3 contract lives in this site at [`docs/openapi.yaml`](../openapi.yaml). The frontend depends on the API only via server-side `API_URL` when a slice goes live.
 
-Local Prism mock: `http://localhost:4010` (Prism serves `/events`, not `/v1/events`). Production: `https://api.thewellnesshubireland.com/v1`.
-
-```bash
-npx @stoplight/prism-cli mock docs/openapi.yaml -p 4010
-npx openapi-typescript docs/openapi.yaml -o src/lib/api/schema.d.ts
-```
+| Environment | Base URL (`API_URL`) |
+| --- | --- |
+| Local Prism mock | `http://localhost:4010` (Prism binds OpenAPI path keys, including `/v1`, to the listen origin) |
+| Production | `https://api.thewellnesshubireland.com` |
 
 A boring, sufficient stack:
 
@@ -437,8 +442,8 @@ A boring, sufficient stack:
 - migrations in-repo
 - object storage for media
 - transactional email provider
-- OpenAPI checked into the API repo as the source of truth; this site keeps a copy at `docs/openapi.yaml`
+- OpenAPI checked into the backend repo as well as this site copy
 
 Keep Wix-specific import scripts in `/scripts/wix`, not in the request path.
 
-When a slice is ready, this site replaces the matching object in `src/content/` with a fetch against `/v1/...`. Until then, static content stays the fallback.
+When `API_URL` is set, this site fetches `/v1/...` and falls back to static `src/content` if the request fails. Until then, static content stays the fallback.
