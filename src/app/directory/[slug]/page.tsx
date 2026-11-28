@@ -33,7 +33,7 @@ export default function ListingDetailPage({
   );
 }
 
-async function ListingDetail({
+export async function ListingDetail({
   params,
 }: {
   params: PageProps<"/directory/[slug]">["params"];

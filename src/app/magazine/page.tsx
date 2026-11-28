@@ -27,7 +27,7 @@ export default function MagazinePage({
   );
 }
 
-async function MagazineResults({
+export async function MagazineResults({
   searchParams,
 }: {
   searchParams: PageProps<"/magazine">["searchParams"];

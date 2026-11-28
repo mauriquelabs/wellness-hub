@@ -40,7 +40,7 @@ export default function EventDetailPage({
   );
 }
 
-async function EventDetail({
+export async function EventDetail({
   params,
 }: {
   params: PageProps<"/events/[slug]">["params"];

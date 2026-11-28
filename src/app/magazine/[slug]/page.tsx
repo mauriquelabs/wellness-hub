@@ -39,7 +39,7 @@ export default function ArticleDetailPage({
   );
 }
 
-async function ArticleDetail({
+export async function ArticleDetail({
   params,
 }: {
   params: PageProps<"/magazine/[slug]">["params"];

@@ -76,7 +76,7 @@ export default function Home() {
   );
 }
 
-function EventGrid({ events }: { events: readonly HomeEvent[] }) {
+export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
   if (events.length === 0) {
     return <p>No upcoming events just now.</p>;
   }
@@ -90,14 +90,14 @@ function EventGrid({ events }: { events: readonly HomeEvent[] }) {
   );
 }
 
-async function UpcomingEvents() {
+export async function UpcomingEvents() {
   await connection();
   const events = await listUpcomingEvents(4);
   const cards = events ? events.data.map(eventToCard) : home.upcoming.events;
   return <EventGrid events={cards} />;
 }
 
-async function Partners() {
+export async function Partners() {
   await connection();
   const partners = await listPartners();
   const logos: Logo[] = partners

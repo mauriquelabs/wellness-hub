@@ -22,7 +22,7 @@ export default function EventsPage({ searchParams }: PageProps<"/events">) {
   );
 }
 
-async function EventsResults({
+export async function EventsResults({
   searchParams,
 }: {
   searchParams: PageProps<"/events">["searchParams"];
