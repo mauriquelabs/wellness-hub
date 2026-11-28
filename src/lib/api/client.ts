@@ -37,11 +37,13 @@ export async function apiGet(
   baseUrl: string,
   path: string,
   query?: Record<string, QueryValue>,
+  headers?: Record<string, string>,
 ): Promise<{ status: number; body: unknown } | null> {
   try {
     const response = await fetch(buildUrl(baseUrl, path, query), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...headers },
+      cache: "no-store",
     });
     const body = await parseJson(response);
     return { status: response.status, body };
@@ -50,9 +52,10 @@ export async function apiGet(
   }
 }
 
-export async function apiPost<T>(
+export async function apiSend<T>(
+  method: "POST" | "PATCH" | "DELETE",
   path: string,
-  payload: unknown,
+  payload?: unknown,
   headers?: Record<string, string>,
 ): Promise<ApiWriteResult<T> | null> {
   const baseUrl = getApiUrl();
@@ -60,17 +63,23 @@ export async function apiPost<T>(
 
   try {
     const response = await fetch(buildUrl(baseUrl, path), {
-      method: "POST",
+      method,
       headers: {
         Accept: "application/json",
-        "Content-Type": "application/json",
+        ...(payload !== undefined
+          ? { "Content-Type": "application/json" }
+          : {}),
         ...headers,
       },
-      body: JSON.stringify(payload),
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+      cache: "no-store",
     });
     const body = await parseJson(response);
 
     if (response.ok) {
+      if (response.status === 204) {
+        return { ok: true, data: undefined as T };
+      }
       const data =
         body && typeof body === "object" && "data" in body
           ? (body as { data: T }).data
@@ -82,6 +91,29 @@ export async function apiPost<T>(
   } catch {
     return { ok: false, status: 0, body: null };
   }
+}
+
+export async function apiPost<T>(
+  path: string,
+  payload: unknown,
+  headers?: Record<string, string>,
+): Promise<ApiWriteResult<T> | null> {
+  return apiSend<T>("POST", path, payload, headers);
+}
+
+export async function apiPatch<T>(
+  path: string,
+  payload: unknown,
+  headers?: Record<string, string>,
+): Promise<ApiWriteResult<T> | null> {
+  return apiSend<T>("PATCH", path, payload, headers);
+}
+
+export async function apiDelete(
+  path: string,
+  headers?: Record<string, string>,
+): Promise<ApiWriteResult<null> | null> {
+  return apiSend<null>("DELETE", path, undefined, headers);
 }
 
 function messageFromBody(body: unknown): string | null {
