@@ -14,7 +14,7 @@ Catalogue pages read `API_URL` on the server (see `.env.example`). When it is un
 
 Hosted on [Vercel](https://vercel.com/hello-2804s-projects/wellness-hub) (project `wellness-hub`, production branch `main`).
 
-- Production: [wellness-hub-hello-2804s-projects.vercel.app](https://wellness-hub-hello-2804s-projects.vercel.app)
+- Production: [wellness-hub-alpha-six.vercel.app](https://wellness-hub-alpha-six.vercel.app)
 - Every pull request gets a Preview Deployment URL from the Vercel GitHub integration (commented on the PR). No extra GitHub Actions deploy step is required.
 
 `API_URL` is set in the Vercel project for Preview and Production (currently the staging Fly API).
