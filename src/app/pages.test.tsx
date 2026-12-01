@@ -107,7 +107,15 @@ describe("pages", () => {
 
     mocked.listPartners.mockResolvedValue([]);
     render(await Partners());
-    expect(screen.getByText(/Partner logos will appear/i)).toBeInTheDocument();
+    expect(screen.getByAltText("Shop Local Love Local")).toBeInTheDocument();
+    cleanup();
+
+    mocked.listUpcomingEvents.mockResolvedValue({
+      data: [],
+      meta: { next_cursor: null, has_more: false },
+    });
+    render(await UpcomingEvents());
+    expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
   });
 
   it("events list branches", async () => {
