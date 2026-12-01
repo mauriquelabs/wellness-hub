@@ -5,9 +5,11 @@
 .sectionHead h2,
 .join h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 35, "opsz" 72;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
 .eventGrid {
@@ -23,28 +25,94 @@
 }
 
 .pillar {
-  min-height: 16rem;
-  padding: var(--space-xl) var(--space-lg);
-  background: var(--color-olive-deep);
+  position: relative;
+  min-height: 22rem;
+  overflow: hidden;
   color: var(--color-paper);
+  isolation: isolate;
+}
+
+.pillarPhoto {
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+
+.pillarShade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgb(18 22 16 / 0.1) 0%, rgb(18 22 16 / 0.78) 100%);
+}
+
+.pillarCopy {
+  position: relative;
+  z-index: 2;
+  min-height: 22rem;
+  padding: var(--space-xl) var(--space-lg);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-sm);
 }
 
+.pillar:hover .pillarPhoto,
+.pillar:focus-within .pillarPhoto {
+  transform: scale(1.06);
+}
+
 .pillarName {
   font-family: var(--font-label);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
+.joinSection {
+  position: relative;
+  min-height: 28rem;
+  overflow: hidden;
+  color: var(--color-paper);
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+}
+
+.joinPhoto {
+  object-fit: cover;
+  object-position: center 40%;
+  transform: scale(1.05);
+}
+
+.joinShade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(18 22 16 / 0.78) 0%,
+      rgb(18 22 16 / 0.45) 55%,
+      rgb(18 22 16 / 0.28) 100%
+    );
+}
+
 .join {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2rem, var(--width-content));
+  margin: 0 auto;
+  padding: var(--space-3xl) 0;
   max-width: 38rem;
   display: grid;
   gap: var(--space-lg);
+}
+
+.join p {
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-paper) 90%, transparent);
 }
 
 .partnerLabel {
@@ -53,7 +121,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: var(--color-sea);
   margin-bottom: var(--space-lg);
 }
 
@@ -68,5 +136,25 @@
   .eventGrid,
   .pillarGrid {
     grid-template-columns: 1fr;
+  }
+
+  .pillar,
+  .pillarCopy {
+    min-height: 18rem;
+  }
+
+  .joinShade {
+    background: linear-gradient(180deg, rgb(18 22 16 / 0.35) 0%, rgb(18 22 16 / 0.82) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillarPhoto {
+    transition: none;
+  }
+
+  .pillar:hover .pillarPhoto,
+  .pillar:focus-within .pillarPhoto {
+    transform: none;
   }
 }

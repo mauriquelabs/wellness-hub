@@ -1,25 +1,25 @@
 :root {
-  --color-paper: #f9f3e7;
-  --color-ink: #151414;
-  --color-olive: #656b4a;
-  --color-olive-deep: #46472c;
-  --color-forest: #3f7652;
-  --color-mist: #f1f5ed;
-  --color-gold: #d49341;
-  --color-sage: #c5c6b0;
+  --color-paper: #f3efe6;
+  --color-ink: #1a1c18;
+  --color-olive: #5f6748;
+  --color-olive-deep: #3d432c;
+  --color-forest: #3a6b4d;
+  --color-mist: #e8eee4;
+  --color-sea: #2f5f62;
+  --color-gold: #c4843a;
+  --color-sage: #c2c6b4;
   --color-white: #ffffff;
 
-  --font-display: var(--font-nunito), "Nunito Sans", sans-serif;
-  --font-body: var(--font-nunito), "Nunito Sans", sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", "Times New Roman", serif;
+  --font-body: var(--font-figtree), "Figtree", "Segoe UI", sans-serif;
   --font-label: var(--font-barlow), "Barlow Condensed", sans-serif;
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.9375rem;
   --text-md: 1.0625rem;
   --text-lg: 1.375rem;
   --text-xl: 2rem;
-  --text-hero: clamp(2.5rem, 10vw, 8.75rem);
+  --text-hero: clamp(2.75rem, 9vw, 7.5rem);
 
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
@@ -35,4 +35,5 @@
   --radius-pill: 999px;
   --header-height: 5.25rem;
   --focus-ring: 2px solid var(--color-forest);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

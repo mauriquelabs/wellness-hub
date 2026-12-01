@@ -1,5 +1,10 @@
 export const home = {
   heroLines: ["Visit,", "Live Well,", "Explore More."],
+  heroLede: "A lifestyle inspired by Greystones — people, places, and wellbeing by the sea.",
+  heroImage: {
+    src: "/home/hero.jpg",
+    alt: "A wave cresting toward the Greystones coastline at dusk",
+  },
   photoCredit: "Photo by Niall Meehan",
   appCta: "Get your Greystones & Beyond app",
   bookCta: "Book and experience today",
@@ -43,14 +48,17 @@ export const home = {
       {
         name: "People",
         text: "Practitioners, neighbours, and visitors who make Greystones feel like home.",
+        image: "/home/pillar-people.jpg",
       },
       {
         name: "Places",
         text: "The marina, beaches, studios, and shops that hold the town's rhythm.",
+        image: "/home/pillar-places.jpg",
       },
       {
         name: "Wellbeing",
         text: "Movement, rest, food, and the small rituals of living well by the sea.",
+        image: "/home/pillar-wellbeing.jpg",
       },
     ],
   },
@@ -59,6 +67,7 @@ export const home = {
     cta: "Join now",
     href: "/pass",
     body: "Whether you're a practitioner, local business, or simply seeking greater connection and a healthier, happier way of living. Be part of the Greystones Way & Beyond.",
+    image: "/home/join.jpg",
   },
   partners: {
     title: "Trusted by local business & partners including",

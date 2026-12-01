@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Cormorant_Garamond, Nunito_Sans } from "next/font/google";
+import { Barlow_Condensed, Figtree, Fraunces } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const nunito = Nunito_Sans({
+const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["400", "600", "800"],
-  variable: "--font-nunito",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-figtree",
 });
 
 const barlow = Barlow_Condensed({
@@ -17,10 +17,11 @@ const barlow = Barlow_Condensed({
   variable: "--font-barlow",
 });
 
-const cormorant = Cormorant_Garamond({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-cormorant",
+  weight: "variable",
+  variable: "--font-fraunces",
+  axes: ["SOFT", "opsz"],
 });
 
 export const metadata: Metadata = {
@@ -34,8 +35,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IE">
-      <body className={`${nunito.variable} ${barlow.variable} ${cormorant.variable}`}>
+    <html
+      lang="en-IE"
+      className={`${figtree.variable} ${barlow.variable} ${fraunces.variable}`}
+    >
+      <body>
         <SiteHeader
           brand={site.name}
           lotusSrc={site.lotus}
