@@ -4,30 +4,34 @@
   display: grid;
   color: var(--color-paper);
   overflow: hidden;
+  isolation: isolate;
 }
 
 .media {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(120% 80% at 80% 20%, color-mix(in srgb, var(--color-gold) 28%, transparent), transparent 50%),
-    linear-gradient(180deg, var(--color-olive) 0%, var(--color-olive-deep) 42%, #1c1a12 100%);
+  overflow: hidden;
+  background: var(--color-olive-deep);
 }
 
-.media::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 28%;
-  height: 2px;
-  background: color-mix(in srgb, var(--color-paper) 35%, transparent);
+.photo {
+  object-fit: cover;
+  object-position: 58% 42%;
+  transform: scale(1.08);
+  animation: heroDrift 22s var(--ease-out) both;
 }
 
 .shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(21 20 20 / 0.12) 0%, rgb(21 20 20 / 0.5) 100%);
+  background:
+    linear-gradient(
+      105deg,
+      rgb(20 24 18 / 0.72) 0%,
+      rgb(20 24 18 / 0.45) 42%,
+      rgb(20 24 18 / 0.28) 100%
+    ),
+    linear-gradient(180deg, rgb(20 24 18 / 0.2) 0%, rgb(20 24 18 / 0.55) 100%);
 }
 
 .content {
@@ -39,28 +43,73 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: var(--space-xl);
+  padding: clamp(1.75rem, 7vh, 4.5rem) 0 clamp(1.5rem, 5vh, 2.75rem);
+}
+
+.intro {
+  display: grid;
   gap: var(--space-lg);
-  padding: clamp(1.5rem, 6vh, 4rem) 0 clamp(1.25rem, 4vh, 2.5rem);
+  max-width: 18ch;
+  animation: riseIn 900ms var(--ease-out) both;
+}
+
+.brand {
+  font-family: var(--font-label);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-paper) 92%, transparent);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  justify-content: center;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 10vw, 8.75rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  max-width: 16ch;
+  font-size: var(--text-hero);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 40, "opsz" 144;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.stack span {
+  display: block;
+  animation: riseIn 900ms var(--ease-out) both;
+}
+
+.stack span:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.stack span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.stack span:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.lede {
+  max-width: 28ch;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  animation: riseIn 900ms var(--ease-out) 280ms both;
+}
+
+.footer {
+  animation: riseIn 900ms var(--ease-out) 360ms both;
 }
 
 .rule {
   width: 7rem;
   height: 2px;
   margin: 0 0 var(--space-md);
-  background: var(--color-olive);
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
 }
 
 .actions {
@@ -73,19 +122,62 @@
   margin-top: var(--space-md);
   font-family: var(--font-label);
   font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+  color: color-mix(in srgb, var(--color-paper) 72%, transparent);
+}
+
+@keyframes heroDrift {
+  from {
+    transform: scale(1.12) translate3d(0, 1.5%, 0);
+  }
+
+  to {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @media (max-width: 720px) {
-  .stack {
-    font-size: clamp(2.25rem, 14vw, 4.25rem);
+  .intro {
     max-width: none;
+  }
+
+  .stack {
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+  }
+
+  .photo {
+    object-position: 62% 35%;
   }
 
   .actions {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    animation: none;
+    transform: none;
+  }
+
+  .intro,
+  .lede,
+  .footer,
+  .stack span {
+    animation: none;
   }
 }

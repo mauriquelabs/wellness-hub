@@ -47,7 +47,7 @@ vi.mock("next/server", () => ({
 }));
 
 vi.mock("next/font/google", () => ({
-  Nunito_Sans: () => ({ variable: "--font-nunito" }),
+  Figtree: () => ({ variable: "--font-figtree" }),
   Barlow_Condensed: () => ({ variable: "--font-barlow" }),
-  Cormorant_Garamond: () => ({ variable: "--font-cormorant" }),
+  Fraunces: () => ({ variable: "--font-fraunces" }),
 }));

@@ -17,11 +17,16 @@ body {
 }
 
 body {
-  background: var(--color-paper);
+  background:
+    radial-gradient(120% 80% at 100% -10%, color-mix(in srgb, var(--color-sage) 45%, transparent), transparent 55%),
+    radial-gradient(90% 60% at -10% 20%, color-mix(in srgb, var(--color-mist) 80%, transparent), transparent 50%),
+    linear-gradient(180deg, #f7f3ea 0%, var(--color-paper) 42%, #ebe6db 100%);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
-  line-height: 1.55;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
 }
 
 img {
@@ -63,4 +68,18 @@ p {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
