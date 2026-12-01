@@ -27,7 +27,7 @@ export default function Home() {
         appCta={home.appCta}
         appHref={site.appUrl}
         bookCta={home.bookCta}
-        bookHref="/book"
+        bookHref={home.bookHref}
       />
 
       <Section id="coming-up">
