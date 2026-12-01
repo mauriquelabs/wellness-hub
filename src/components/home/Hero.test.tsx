@@ -14,18 +14,17 @@ describe("Hero", () => {
         photoCredit="Photo credit"
         appCta="Get the app"
         appHref="https://example.com/app"
-        bookCta="Book"
-        bookHref="/book"
+        bookCta="See what's coming up"
+        bookHref="/events"
       />,
     );
 
     expect(screen.getByText("Greystones & Beyond")).toBeInTheDocument();
     expect(screen.getByRole("heading")).toHaveTextContent("PeoplePlaces");
     expect(screen.getByText("By the sea.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Book" })).toHaveAttribute(
-      "href",
-      "/book",
-    );
+    expect(
+      screen.getByRole("link", { name: "See what's coming up" }),
+    ).toHaveAttribute("href", "/events");
     expect(screen.getByRole("link", { name: "Get the app" })).toHaveAttribute(
       "target",
       "_blank",
