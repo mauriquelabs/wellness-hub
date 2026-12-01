@@ -10,6 +10,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Catalogue pages read `API_URL` on the server (see `.env.example`). When it is unset, the site keeps the static copy in `src/content`.
 
+## Deploy
+
+Hosted on [Vercel](https://vercel.com/hello-2804s-projects/wellness-hub) (project `wellness-hub`, production branch `main`).
+
+- Production: [wellness-hub-hello-2804s-projects.vercel.app](https://wellness-hub-hello-2804s-projects.vercel.app)
+- Every pull request gets a Preview Deployment URL from the Vercel GitHub integration (commented on the PR). No extra GitHub Actions deploy step is required.
+
+`API_URL` is set in the Vercel project for Preview and Production (currently the staging Fly API).
+
 ## API
 
 Base URLs (all routes under `/v1`):
