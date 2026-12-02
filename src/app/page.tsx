@@ -34,7 +34,7 @@ export default function Home() {
         <div className={styles.sectionHead}>
           <h2>{home.upcoming.title}</h2>
         </div>
-        <Suspense fallback={<EventGrid events={home.upcoming.events} />}>
+        <Suspense fallback={<p>Loading upcoming events…</p>}>
           <UpcomingEvents />
         </Suspense>
       </Section>
@@ -132,6 +132,7 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
 export async function UpcomingEvents() {
   await connection();
   const events = await listUpcomingEvents(5);
-  const cards = events ? events.data.map(eventToFeature) : home.upcoming.events;
+  // Only show published API events — never invent a calendar from static copy.
+  const cards = events?.data.map(eventToFeature) ?? [];
   return <EventGrid events={cards} />;
 }
