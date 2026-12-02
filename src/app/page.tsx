@@ -26,14 +26,14 @@ export default function Home() {
         appCta={home.appCta}
         appHref={site.appUrl}
         bookCta={home.bookCta}
-        bookHref="/book"
+        bookHref={home.bookHref}
       />
 
       <Section id="coming-up">
         <div className={styles.sectionHead}>
           <h2>{home.upcoming.title}</h2>
         </div>
-        <Suspense fallback={<EventGrid events={home.upcoming.events} />}>
+        <Suspense fallback={<p>Loading upcoming events…</p>}>
           <UpcomingEvents />
         </Suspense>
       </Section>
@@ -116,14 +116,15 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
 export async function UpcomingEvents() {
   await connection();
   const events = await listUpcomingEvents(4);
-  const cards = events ? events.data.map(eventToCard) : home.upcoming.events;
+  // Only show published API events — never invent a calendar from static copy.
+  const cards = events?.data.map(eventToCard) ?? [];
   return <EventGrid events={cards} />;
 }
 
 export async function Partners() {
   await connection();
   const partners = await listPartners();
-  const logos: Logo[] = partners
+  const fromApi: Logo[] = partners
     ? [...partners]
         .sort((a, b) => a.sort_order - b.sort_order)
         .flatMap((partner) => {
@@ -138,11 +139,10 @@ export async function Partners() {
             },
           ];
         })
-    : home.partners.items;
+    : [];
 
-  if (logos.length === 0) {
-    return <p>Partner logos will appear here.</p>;
-  }
+  // Fall back when the API is unset, fails, or returns an empty published set.
+  const logos = fromApi.length > 0 ? fromApi : home.partners.items;
 
   return <LogoRow items={logos} />;
 }
