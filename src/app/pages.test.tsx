@@ -78,7 +78,7 @@ describe("pages", () => {
 
     mocked.listUpcomingEvents.mockResolvedValue(null);
     render(await UpcomingEvents());
-    expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
+    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
     cleanup();
 
     mocked.listUpcomingEvents.mockResolvedValue({
@@ -115,7 +115,7 @@ describe("pages", () => {
       meta: { next_cursor: null, has_more: false },
     });
     render(await UpcomingEvents());
-    expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
+    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
   });
 
   it("events list branches", async () => {

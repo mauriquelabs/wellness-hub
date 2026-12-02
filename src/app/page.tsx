@@ -33,7 +33,7 @@ export default function Home() {
         <div className={styles.sectionHead}>
           <h2>{home.upcoming.title}</h2>
         </div>
-        <Suspense fallback={<EventGrid events={home.upcoming.events} />}>
+        <Suspense fallback={<p>Loading upcoming events…</p>}>
           <UpcomingEvents />
         </Suspense>
       </Section>
@@ -116,11 +116,8 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
 export async function UpcomingEvents() {
   await connection();
   const events = await listUpcomingEvents(4);
-  // Empty staging catalogues are truthy arrays/pages — keep static home copy.
-  const cards =
-    events && events.data.length > 0
-      ? events.data.map(eventToCard)
-      : home.upcoming.events;
+  // Only show published API events — never invent a calendar from static copy.
+  const cards = events?.data.map(eventToCard) ?? [];
   return <EventGrid events={cards} />;
 }
 
