@@ -6,7 +6,7 @@ export function eventAction(kind: EventKind): string {
   return kind === "paid_ticket" ? "Buy Tickets" : "RSVP";
 }
 
-export function eventToCard(event: EventRead): HomeEvent {
+export function eventToCard(event: EventRead): Omit<HomeEvent, "image"> {
   return {
     title: event.title,
     date: formatEventDate(event.starts_at),
@@ -14,5 +14,15 @@ export function eventToCard(event: EventRead): HomeEvent {
     action: eventAction(event.kind),
     href: `/events/${event.slug}`,
     badge: event.membership_offer ? "Membership Offer" : undefined,
+  };
+}
+
+export function eventToFeature(event: EventRead): HomeEvent {
+  const card = eventToCard(event);
+  const cover = event.cover_image;
+  if (!cover?.url) return card;
+  return {
+    ...card,
+    image: { src: cover.url, alt: cover.alt },
   };
 }

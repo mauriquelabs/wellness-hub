@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eventRead } from "@/test/fixtures";
-import { eventAction, eventToCard } from "./events";
+import { eventAction, eventToCard, eventToFeature } from "./events";
 
 describe("events helpers", () => {
   it("labels actions and maps cards", () => {
@@ -24,5 +24,14 @@ describe("events helpers", () => {
 
     expect(eventToCard(eventRead).place).toBe("The Hub");
     expect(eventToCard(eventRead).badge).toBeUndefined();
+  });
+
+  it("adds a cover when mapping a home feature", () => {
+    expect(eventToFeature(eventRead).image).toEqual({
+      src: "https://cdn.example.com/cover.jpg",
+      alt: "Cover",
+    });
+
+    expect(eventToFeature({ ...eventRead, cover_image: null }).image).toBeUndefined();
   });
 });

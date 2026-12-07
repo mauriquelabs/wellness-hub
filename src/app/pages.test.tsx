@@ -87,10 +87,41 @@ describe("pages", () => {
     });
     render(await UpcomingEvents());
     expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
+    expect(screen.getByAltText("Cover")).toBeInTheDocument();
     cleanup();
 
     render(<EventGrid events={[]} />);
     expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
+    cleanup();
+
+    render(
+      <EventGrid
+        events={[
+          {
+            title: "Sea Swim",
+            date: "Sat, Dec 12",
+            place: "Shoreline Studio",
+            action: "RSVP",
+            href: "/events/sea-swim",
+            image: { src: "/swim.jpg", alt: "Sea swim" },
+          },
+          {
+            title: "Reformer Pilates",
+            date: "Fri, Feb 12",
+            place: "Repower Pilates",
+            action: "Buy Tickets",
+            href: "/events/pilates",
+            image: { src: "/pilates.jpg", alt: "Reformer" },
+            badge: "Membership Offer",
+          },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole("article");
+    expect(rows[0]?.className).not.toMatch(/reverse/);
+    expect(rows[1]?.className).toMatch(/reverse/);
+    expect(rows[0]?.querySelector("img")).toHaveAttribute("alt", "Sea swim");
+    expect(screen.getByText("Sat, Dec 12 | Shoreline Studio")).toBeInTheDocument();
     cleanup();
 
     mocked.listPartners.mockResolvedValue(null);

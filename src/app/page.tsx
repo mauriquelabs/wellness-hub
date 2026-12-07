@@ -1,16 +1,17 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Hero } from "@/components/home/Hero";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { Button } from "@/components/ui/Button";
-import { EventCard } from "@/components/ui/EventCard";
+import { CoverImage } from "@/components/ui/CoverImage";
 import { LogoRow, type Logo } from "@/components/ui/LogoRow";
 import { Section } from "@/components/ui/Section";
 import { home, type HomeEvent } from "@/content/home";
 import { site } from "@/content/site";
 import { listPartners, listUpcomingEvents } from "@/lib/api/catalogue";
-import { eventToCard } from "@/lib/events";
+import { eventToFeature } from "@/lib/events";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -105,10 +106,42 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
   }
 
   return (
-    <div className={styles.eventGrid}>
-      {events.map((event) => (
-        <EventCard key={event.href + event.title} {...event} />
-      ))}
+    <div className={styles.features}>
+      {events.map((event, index) => {
+        const photoRight = Boolean(event.image) && index % 2 === 1;
+        return (
+          <article
+            className={
+              event.image
+                ? photoRight
+                  ? `${styles.feature} ${styles.reverse}`
+                  : styles.feature
+                : styles.featurePlain
+            }
+            key={event.href + event.title}
+          >
+            {event.image ? (
+              <div className={styles.featurePhoto}>
+                <CoverImage
+                  src={event.image.src}
+                  alt={event.image.alt}
+                  className={styles.featureImage}
+                />
+              </div>
+            ) : null}
+            <div className={styles.featureCopy}>
+              {event.badge ? <p className={styles.featureBadge}>{event.badge}</p> : null}
+              <h3 className={styles.featureTitle}>
+                <Link href={event.href}>{event.title}</Link>
+              </h3>
+              <p className={styles.featureMeta}>
+                {event.date} | {event.place}
+              </p>
+              <Button href={event.href}>{event.action}</Button>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -116,7 +149,7 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
 export async function UpcomingEvents() {
   await connection();
   const events = await listUpcomingEvents(4);
-  const cards = events ? events.data.map(eventToCard) : home.upcoming.events;
+  const cards = events ? events.data.map(eventToFeature) : home.upcoming.events;
   return <EventGrid events={cards} />;
 }
 
