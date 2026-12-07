@@ -75,6 +75,22 @@ describe("pages", () => {
   it("home shell and catalogue sections", async () => {
     render(<Home />);
     expect(screen.getByText("Newsletter form")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "OUR THREE COMMUNITY PILLARS" }),
+    ).toBeInTheDocument();
+    const way = screen.getByRole("link", { name: /THE GREYSTONES WAY/ });
+    expect(way).toHaveAttribute(
+      "href",
+      "https://www.thewellnesshubireland.com/_files/ugd/e633ea_cb3dc92609ed45e3aa58097154fecba0.pdf",
+    );
+    expect(way).toHaveAttribute("target", "_blank");
+    expect(
+      screen.getByRole("link", { name: /GREYSTONES & BEYOND MAGAZINE/ }),
+    ).toHaveAttribute("href", "/magazine");
+    expect(screen.getByRole("link", { name: /THE WELLNESS HUB/ })).toHaveAttribute(
+      "href",
+      "/book",
+    );
 
     mocked.listUpcomingEvents.mockResolvedValue(null);
     render(await UpcomingEvents());

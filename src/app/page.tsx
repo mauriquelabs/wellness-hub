@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { EventFeatures } from "@/components/events/EventFeatures";
@@ -38,27 +39,50 @@ export default function Home() {
         </Suspense>
       </Section>
 
-      <Section tone="mist" id="pillars">
-        <div className={styles.sectionHead}>
+      <Section tone="paper" id="pillars" className={styles.pillarsSection} wide>
+        <div className={styles.pillarHead}>
           <h2>{home.pillars.title}</h2>
         </div>
         <div className={styles.pillarGrid}>
-          {home.pillars.items.map((pillar) => (
-            <article className={styles.pillar} key={pillar.name}>
-              <Image
-                className={styles.pillarPhoto}
-                src={pillar.image}
-                alt=""
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
-              />
-              <div className={styles.pillarShade} />
-              <div className={styles.pillarCopy}>
-                <p className={styles.pillarName}>{pillar.name}</p>
-                <p>{pillar.text}</p>
-              </div>
-            </article>
-          ))}
+          {home.pillars.items.map((pillar) => {
+            const card = (
+              <>
+                <div className={styles.pillarPhotoWrap}>
+                  <Image
+                    className={styles.pillarPhoto}
+                    src={pillar.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 720px) 100vw, (max-width: 960px) 50vw, 33vw"
+                  />
+                </div>
+                <div className={styles.pillarCopy}>
+                  <p className={styles.pillarName}>{pillar.name}</p>
+                  <p>{pillar.text}</p>
+                </div>
+              </>
+            );
+
+            if (pillar.external) {
+              return (
+                <a
+                  className={styles.pillar}
+                  href={pillar.href}
+                  key={pillar.name}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  {card}
+                </a>
+              );
+            }
+
+            return (
+              <Link className={styles.pillar} href={pillar.href} key={pillar.name}>
+                {card}
+              </Link>
+            );
+          })}
         </div>
       </Section>
 
