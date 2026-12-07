@@ -8,7 +8,6 @@ import type {
   EventRead,
   ListingKind,
   ListingRead,
-  PartnerRead,
   PlanRead,
   ResourceResult,
 } from "./types";
@@ -154,12 +153,6 @@ async function cachedArticle(baseUrl: string, slug: string) {
   return readResource<ArticleRead>(baseUrl, `/v1/articles/${slug}`);
 }
 
-async function cachedPartners(baseUrl: string) {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return readDataArray<PartnerRead>(baseUrl, "/v1/partners");
-}
-
 export async function listEvents(
   query: EventsQuery = {},
 ): Promise<CursorPage<EventRead> | null> {
@@ -226,10 +219,4 @@ export async function getArticle(
   const baseUrl = getApiUrl();
   if (!baseUrl) return { status: "unavailable" };
   return cachedArticle(baseUrl, slug);
-}
-
-export async function listPartners(): Promise<PartnerRead[] | null> {
-  const baseUrl = getApiUrl();
-  if (!baseUrl) return null;
-  return cachedPartners(baseUrl);
 }

@@ -14,7 +14,6 @@ import {
   listCategories,
   listEvents,
   listListings,
-  listPartners,
   listPlans,
   listUpcomingEvents,
 } from "./catalogue";
@@ -36,7 +35,6 @@ describe("catalogue", () => {
     await expect(listListings()).resolves.toBeNull();
     await expect(listPlans()).resolves.toBeNull();
     await expect(listArticles()).resolves.toBeNull();
-    await expect(listPartners()).resolves.toBeNull();
     await expect(getEvent("x")).resolves.toEqual({ status: "unavailable" });
     await expect(getListing("x")).resolves.toEqual({ status: "unavailable" });
     await expect(getArticle("x")).resolves.toEqual({ status: "unavailable" });
@@ -56,7 +54,6 @@ describe("catalogue", () => {
       status: 200,
       body: { data: [{ id: "p1" }] },
     });
-    await expect(listPartners()).resolves.toEqual([{ id: "p1" }]);
     await expect(listPlans()).resolves.toEqual([{ id: "p1" }]);
     await expect(listCategories("practice")).resolves.toEqual([{ id: "p1" }]);
   });
