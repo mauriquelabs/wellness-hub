@@ -2,16 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { EventFeatures } from "@/components/events/EventFeatures";
 import { Hero } from "@/components/home/Hero";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { Button } from "@/components/ui/Button";
-import { EventCard } from "@/components/ui/EventCard";
 import { LogoRow, type Logo } from "@/components/ui/LogoRow";
 import { Section } from "@/components/ui/Section";
 import { home, type HomeEvent } from "@/content/home";
 import { site } from "@/content/site";
 import { listPartners, listUpcomingEvents } from "@/lib/api/catalogue";
-import { eventToCard } from "@/lib/events";
+import { eventToFeature } from "@/lib/events";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -128,19 +128,13 @@ export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
     return <p>No upcoming events just now.</p>;
   }
 
-  return (
-    <div className={styles.eventGrid}>
-      {events.map((event) => (
-        <EventCard key={event.href + event.title} {...event} />
-      ))}
-    </div>
-  );
+  return <EventFeatures events={events} />;
 }
 
 export async function UpcomingEvents() {
   await connection();
-  const events = await listUpcomingEvents(4);
-  const cards = events ? events.data.map(eventToCard) : home.upcoming.events;
+  const events = await listUpcomingEvents(5);
+  const cards = events ? events.data.map(eventToFeature) : home.upcoming.events;
   return <EventGrid events={cards} />;
 }
 

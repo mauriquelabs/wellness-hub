@@ -4,12 +4,11 @@ import {
   CatalogueMore,
   CataloguePage,
 } from "@/components/catalogue/CataloguePage";
-import catalogue from "@/components/catalogue/CataloguePage.module.css";
-import { EventCard } from "@/components/ui/EventCard";
+import { EventFeatures } from "@/components/events/EventFeatures";
 import { StubPage } from "@/components/ui/StubPage";
 import { stubs } from "@/content/stubs";
 import { listEvents } from "@/lib/api/catalogue";
-import { eventToCard } from "@/lib/events";
+import { eventToFeature } from "@/lib/events";
 import { firstParam, hrefWithQuery } from "@/lib/search-params";
 
 export const metadata = { title: stubs.events.title };
@@ -40,11 +39,7 @@ export async function EventsResults({
       {result.data.length === 0 ? (
         <CatalogueEmpty>No published events just now.</CatalogueEmpty>
       ) : (
-        <div className={catalogue.grid}>
-          {result.data.map((event) => (
-            <EventCard key={event.id} {...eventToCard(event)} />
-          ))}
-        </div>
+        <EventFeatures events={result.data.map(eventToFeature)} />
       )}
       {result.meta.has_more && result.meta.next_cursor ? (
         <CatalogueMore

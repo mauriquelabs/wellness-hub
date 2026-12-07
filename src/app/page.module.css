@@ -12,12 +12,6 @@
   line-height: 1.05;
 }
 
-.eventGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
-}
-
 .pillarsSection {
   background: #f9f3e7;
 }
@@ -143,14 +137,12 @@
 }
 
 @media (max-width: 960px) {
-  .eventGrid,
   .pillarGrid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (max-width: 640px) {
-  .eventGrid,
   .pillarGrid {
     grid-template-columns: 1fr;
   }

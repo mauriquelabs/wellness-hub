@@ -1,3 +1,16 @@
+export type HomeEvent = {
+  title: string;
+  date: string;
+  place: string;
+  action: string;
+  href: string;
+  badge?: string;
+  image?: {
+    src: string;
+    alt: string;
+  };
+};
+
 export const home = {
   heroLines: ["Visit,", "Live Well,", "Explore More."],
   heroLede: "A lifestyle inspired by Greystones — people, places, and wellbeing by the sea.",
@@ -40,7 +53,7 @@ export const home = {
         href: "/events",
         badge: "Membership Offer",
       },
-    ],
+    ] satisfies readonly HomeEvent[],
   },
   pillars: {
     title: "OUR THREE COMMUNITY PILLARS",
@@ -97,5 +110,3 @@ export const home = {
     success: "Thanks for submitting.",
   },
 };
-
-export type HomeEvent = (typeof home.upcoming.events)[number];
