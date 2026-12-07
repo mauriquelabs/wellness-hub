@@ -63,5 +63,19 @@ describe("ui components", () => {
 
     render(<CoverImage src="/x.jpg" alt="X" className="custom" />);
     expect(screen.getByAltText("X")).toHaveClass("custom");
+
+    render(
+      <CoverImage
+        src="https://static.wixstatic.com/media/11062b_photo~mv2.jpg"
+        alt="Market"
+        sizes="35rem"
+        priority
+      />,
+    );
+    const market = screen.getByAltText("Market");
+    expect(market).toHaveAttribute("src", expect.stringContaining("/v1/fit/w_960,h_960"));
+    expect(market).toHaveAttribute("srcset", expect.stringContaining(" 640w"));
+    expect(market).toHaveAttribute("sizes", "35rem");
+    expect(market).toHaveAttribute("fetchpriority", "high");
   });
 });

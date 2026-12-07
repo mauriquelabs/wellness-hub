@@ -26,6 +26,8 @@ export function EventFeatures({ events }: { events: readonly HomeEvent[] }) {
                   src={event.image.src}
                   alt={event.image.alt}
                   className={styles.featureImage}
+                  sizes="(max-width: 720px) 100vw, 35rem"
+                  priority={index === 0}
                 />
               </div>
             ) : null}
