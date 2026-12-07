@@ -164,6 +164,9 @@ describe("pages", () => {
       "href",
       "/events?cursor=c2",
     );
+    expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
+    expect(screen.getByAltText("Cover")).toBeInTheDocument();
+    expect(screen.getByText(/The Hub/)).toBeInTheDocument();
     cleanup();
     render(<EventsPage params={Promise.resolve({})} searchParams={Promise.resolve({})} />);
   });
