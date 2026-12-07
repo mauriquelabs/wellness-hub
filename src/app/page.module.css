@@ -12,61 +12,72 @@
   line-height: 1.05;
 }
 
-.eventGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
+.pillarsSection {
+  background: #f9f3e7;
+}
+
+.pillarHead {
+  margin-bottom: var(--space-xl);
+  text-align: center;
+}
+
+.pillarHead h2 {
+  color: #46472c;
+  font-family: var(--font-body);
+  font-size: clamp(1.75rem, 4.2vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
 }
 
 .pillarGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-md);
+  gap: 1.875rem;
 }
 
 .pillar {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  color: #2f2e2e;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.33);
+  text-align: center;
+  transition: box-shadow 200ms var(--ease-out);
+}
+
+.pillar:hover,
+.pillar:focus-visible {
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.16);
+}
+
+.pillarPhotoWrap {
   position: relative;
-  min-height: 22rem;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
-  color: var(--color-paper);
-  isolation: isolate;
 }
 
 .pillarPhoto {
   object-fit: cover;
-  transition: transform 700ms var(--ease-out);
-}
-
-.pillarShade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(180deg, rgb(18 22 16 / 0.1) 0%, rgb(18 22 16 / 0.78) 100%);
 }
 
 .pillarCopy {
-  position: relative;
-  z-index: 2;
-  min-height: 22rem;
-  padding: var(--space-xl) var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-sm);
+  padding: 1.15rem 0.9rem 1.35rem;
+  display: grid;
+  gap: 0.35rem;
 }
 
-.pillar:hover .pillarPhoto,
-.pillar:focus-within .pillarPhoto {
-  transform: scale(1.06);
+.pillarCopy p {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .pillarName {
-  font-family: var(--font-label);
   font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .joinSection {
@@ -126,21 +137,14 @@
 }
 
 @media (max-width: 960px) {
-  .eventGrid,
   .pillarGrid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (max-width: 640px) {
-  .eventGrid,
   .pillarGrid {
     grid-template-columns: 1fr;
-  }
-
-  .pillar,
-  .pillarCopy {
-    min-height: 18rem;
   }
 
   .joinShade {
@@ -149,12 +153,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pillarPhoto {
+  .pillar {
     transition: none;
-  }
-
-  .pillar:hover .pillarPhoto,
-  .pillar:focus-within .pillarPhoto {
-    transform: none;
   }
 }

@@ -74,6 +74,22 @@ describe("pages", () => {
     render(<Home />);
     expect(screen.getByText("Newsletter form")).toBeInTheDocument();
     expect(screen.getByAltText("Shop Local Love Local")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "OUR THREE COMMUNITY PILLARS" }),
+    ).toBeInTheDocument();
+    const way = screen.getByRole("link", { name: /THE GREYSTONES WAY/ });
+    expect(way).toHaveAttribute(
+      "href",
+      "https://www.thewellnesshubireland.com/_files/ugd/e633ea_cb3dc92609ed45e3aa58097154fecba0.pdf",
+    );
+    expect(way).toHaveAttribute("target", "_blank");
+    expect(
+      screen.getByRole("link", { name: /GREYSTONES & BEYOND MAGAZINE/ }),
+    ).toHaveAttribute("href", "/magazine");
+    expect(screen.getByRole("link", { name: /THE WELLNESS HUB/ })).toHaveAttribute(
+      "href",
+      "/book",
+    );
 
     mocked.listUpcomingEvents.mockResolvedValue(null);
     render(await UpcomingEvents());
@@ -86,10 +102,41 @@ describe("pages", () => {
     });
     render(await UpcomingEvents());
     expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
+    expect(screen.getByAltText("Cover")).toBeInTheDocument();
     cleanup();
 
     render(<EventGrid events={[]} />);
     expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
+    cleanup();
+
+    render(
+      <EventGrid
+        events={[
+          {
+            title: "Sea Swim",
+            date: "Sat, Dec 12",
+            place: "Shoreline Studio",
+            action: "RSVP",
+            href: "/events/sea-swim",
+            image: { src: "/swim.jpg", alt: "Sea swim" },
+          },
+          {
+            title: "Reformer Pilates",
+            date: "Fri, Feb 12",
+            place: "Repower Pilates",
+            action: "Buy Tickets",
+            href: "/events/pilates",
+            image: { src: "/pilates.jpg", alt: "Reformer" },
+            badge: "Membership Offer",
+          },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole("article");
+    expect(rows[0]?.className).not.toMatch(/reverse/);
+    expect(rows[1]?.className).toMatch(/reverse/);
+    expect(rows[0]?.querySelector("img")).toHaveAttribute("alt", "Sea swim");
+    expect(screen.getByText("Sat, Dec 12 | Shoreline Studio")).toBeInTheDocument();
   });
 
   it("events list branches", async () => {
@@ -115,6 +162,9 @@ describe("pages", () => {
       "href",
       "/events?cursor=c2",
     );
+    expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
+    expect(screen.getByAltText("Cover")).toBeInTheDocument();
+    expect(screen.getByText(/The Hub/)).toBeInTheDocument();
     cleanup();
     render(<EventsPage params={Promise.resolve({})} searchParams={Promise.resolve({})} />);
   });

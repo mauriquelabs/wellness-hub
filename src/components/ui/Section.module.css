@@ -2,9 +2,17 @@
   padding: var(--space-3xl) var(--space-lg);
 }
 
+.inner,
+.wide {
+  margin-inline: auto;
+}
+
 .inner {
   width: min(100%, var(--width-content));
-  margin-inline: auto;
+}
+
+.wide {
+  width: min(100%, 76rem);
 }
 
 .paper {

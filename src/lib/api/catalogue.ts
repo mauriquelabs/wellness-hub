@@ -162,7 +162,7 @@ export async function listEvents(
 }
 
 export async function listUpcomingEvents(
-  limit = 4,
+  limit = 5,
 ): Promise<CursorPage<EventRead> | null> {
   const baseUrl = getApiUrl();
   if (!baseUrl) return null;
