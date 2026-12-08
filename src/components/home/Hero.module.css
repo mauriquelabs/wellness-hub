@@ -164,14 +164,18 @@
   }
 
   .content {
-    justify-content: center;
-    gap: 0;
-    padding: 1.5rem 0 3.25rem;
+    display: block;
+    padding: 0;
   }
 
   .main {
-    flex: 0 1 auto;
-    justify-content: center;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    flex: none;
+    justify-content: flex-start;
     gap: var(--space-lg);
     width: 100%;
   }
@@ -228,5 +232,9 @@
   .ctaBlock,
   .stack span {
     animation: none;
+  }
+
+  .main {
+    transition: none;
   }
 }

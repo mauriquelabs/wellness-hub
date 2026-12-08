@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { BrandLockup } from "@/components/brand/BrandLockup";
 import type { NavItem } from "@/content/site";
 import { SiteNav, SiteNavFallback } from "./SiteNav";
 import styles from "./SiteHeader.module.css";
@@ -19,11 +19,26 @@ export function SiteHeader({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link className={styles.brand} href="/">
-          <BrandLockup
-            name={brand}
-            lotusSrc={lotusSrc}
-            wordmarkSrc={wordmarkSrc}
+        <Link className={styles.lotus} href="/" aria-label={brand}>
+          <Image
+            src={lotusSrc}
+            alt=""
+            width={256}
+            height={150}
+            className={styles.lotusImage}
+            unoptimized
+            priority
+          />
+        </Link>
+        <Link className={styles.wordmark} href="/">
+          <Image
+            src={wordmarkSrc}
+            alt={brand}
+            width={440}
+            height={48}
+            className={styles.wordmarkImage}
+            unoptimized
+            priority
           />
         </Link>
         <Suspense fallback={<SiteNavFallback items={items} />}>
