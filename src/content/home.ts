@@ -20,7 +20,8 @@ export const home = {
   },
   photoCredit: "Photo by Niall Meehan",
   appCta: "Get your Greystones & Beyond app",
-  bookCta: "Book and experience today",
+  bookCta: "See what's coming up",
+  bookHref: "/events",
   upcoming: {
     title: "Coming Up Next",
     events: [

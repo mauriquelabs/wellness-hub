@@ -8,9 +8,6 @@ export const site = {
   name: "Greystones & Beyond",
   lotus: "/brand/lotus.svg",
   wordmark: "/brand/wordmark.svg",
-  lifestyleMark: "/brand/lifestyle.svg",
-  lifestyle:
-    "A lifestyle inspired by Greystones. People. Places & Wellbeing.",
   organisation: "The Wellness Hub",
   tagline: "Built on Connection. Powered by Community.",
   locale: "Greystones, Co. Wicklow",
@@ -22,13 +19,11 @@ export const site = {
     instagram: "https://www.instagram.com/",
     facebook: "https://www.facebook.com/",
   },
+  // Soft-launch nav: hide Book / Shop / Gift Card until B4/B7.
   nav: [
     { href: "/", label: "Home" },
-    { href: "/book", label: "Book Here" },
-    { href: "/pass", label: "Greystones & Beyond Pass" },
     { href: "/events", label: "Events" },
-    { href: "/shop", label: "Shop" },
-    { href: "/gift-card", label: "Gift Card" },
+    { href: "/pass", label: "Greystones & Beyond Pass" },
     { href: "/magazine", label: "Magazine" },
     { href: "/directory", label: "Directory" },
     { href: "/contact", label: "Contact Us" },

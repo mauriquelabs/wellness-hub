@@ -28,7 +28,6 @@ describe("layout and shared components", () => {
         brand="Greystones & Beyond"
         lotusSrc="/lotus.svg"
         wordmarkSrc="/wordmark.svg"
-        lifestyleSrc="/lifestyle.svg"
         items={nav}
       />,
     );
@@ -51,7 +50,6 @@ describe("layout and shared components", () => {
         name="Brand"
         lotusSrc="/lotus.svg"
         wordmarkSrc="/wordmark.svg"
-        lifestyleSrc="/lifestyle.svg"
       />,
     );
 

@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/Button";
 import styles from "./Hero.module.css";
 
 export function Hero({
-  brand,
   lines,
   lede,
   imageSrc,
@@ -14,7 +13,6 @@ export function Hero({
   bookCta,
   bookHref,
 }: {
-  brand: string;
   lines: string[];
   lede: string;
   imageSrc: string;
@@ -26,10 +24,7 @@ export function Hero({
   bookHref: string;
 }) {
   return (
-    <section
-      className={styles.hero}
-      aria-label={`${brand}. ${lines.join(" ")}. ${lede}. ${imageAlt}`}
-    >
+    <section className={styles.hero} aria-label={imageAlt}>
       <div className={styles.media} aria-hidden="true">
         <Image
           className={styles.photo}
@@ -43,7 +38,6 @@ export function Hero({
       <div className={styles.shade} />
       <div className={styles.content}>
         <div className={styles.intro}>
-          <p className={styles.brand}>{brand}</p>
           <h1 className={styles.stack}>
             {lines.map((line) => (
               <span key={line}>{line}</span>

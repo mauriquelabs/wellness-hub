@@ -5,12 +5,10 @@ export function BrandLockup({
   name,
   lotusSrc,
   wordmarkSrc,
-  lifestyleSrc,
 }: {
   name: string;
   lotusSrc: string;
   wordmarkSrc: string;
-  lifestyleSrc: string;
 }) {
   return (
     <div className={styles.lockup}>
@@ -23,26 +21,15 @@ export function BrandLockup({
         unoptimized
         priority
       />
-      <span className={styles.type}>
-        <Image
-          src={wordmarkSrc}
-          alt={name}
-          width={440}
-          height={48}
-          className={styles.wordmark}
-          unoptimized
-          priority
-        />
-        <Image
-          src={lifestyleSrc}
-          alt=""
-          width={440}
-          height={82}
-          className={styles.lifestyle}
-          unoptimized
-          priority
-        />
-      </span>
+      <Image
+        src={wordmarkSrc}
+        alt={name}
+        width={440}
+        height={48}
+        className={styles.wordmark}
+        unoptimized
+        priority
+      />
     </div>
   );
 }

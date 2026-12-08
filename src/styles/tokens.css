@@ -33,7 +33,15 @@
   --width-content: 70rem;
   --width-wide: 82rem;
   --radius-pill: 999px;
-  --header-height: 5.25rem;
+  /* Single-line lockup: lotus 2.85rem + padding-block xs*2 */
+  --header-height: 3.75rem;
   --focus-ring: 2px solid var(--color-forest);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 80rem) {
+  :root {
+    /* Mobile lotus is 2.45rem + padding-block xs*2 — keep token ≤ real height */
+    --header-height: 3.25rem;
+  }
 }

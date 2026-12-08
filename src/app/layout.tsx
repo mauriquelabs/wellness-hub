@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Figtree, Fraunces } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import {
+  ViewportHeight,
+  ViewportHeightScript,
+} from "@/components/layout/ViewportHeight";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -40,11 +44,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${figtree.variable} ${barlow.variable} ${fraunces.variable}`}
     >
       <body>
+        <ViewportHeightScript />
+        <ViewportHeight />
         <SiteHeader
           brand={site.name}
           lotusSrc={site.lotus}
           wordmarkSrc={site.wordmark}
-          lifestyleSrc={site.lifestyleMark}
           items={site.nav}
         />
         {children}

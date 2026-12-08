@@ -2,60 +2,36 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
   min-width: 0;
 }
 
 .lotus {
   display: block;
-  height: 3.1rem;
+  height: 2.85rem;
   width: auto;
   flex-shrink: 0;
 }
 
-.type {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.12rem;
-  width: max-content;
-  max-width: 17rem;
-}
-
 .wordmark {
   display: block;
-  height: 1.7rem;
+  height: 1.55rem;
   width: auto;
-}
-
-.lifestyle {
-  display: block;
-  width: 12.25rem;
-  height: auto;
+  max-width: 100%;
 }
 
 @media (max-width: 80rem) {
   .lockup {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    width: 100%;
+    width: max-content;
+    max-width: 100%;
+    justify-content: center;
   }
 
   .lotus {
-    height: 2.65rem;
-  }
-
-  .type {
-    justify-self: center;
-    max-width: min(14rem, 100%);
+    height: 2.45rem;
   }
 
   .wordmark {
-    height: 1.35rem;
-  }
-
-  .lifestyle {
-    width: min(10rem, 100%);
+    height: 1.25rem;
   }
 }
