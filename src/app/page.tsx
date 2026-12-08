@@ -6,11 +6,11 @@ import { EventFeatures } from "@/components/events/EventFeatures";
 import { Hero } from "@/components/home/Hero";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { Button } from "@/components/ui/Button";
-import { LogoRow, type Logo } from "@/components/ui/LogoRow";
+import { LogoRow } from "@/components/ui/LogoRow";
 import { Section } from "@/components/ui/Section";
 import { home, type HomeEvent } from "@/content/home";
 import { site } from "@/content/site";
-import { listPartners, listUpcomingEvents } from "@/lib/api/catalogue";
+import { listUpcomingEvents } from "@/lib/api/catalogue";
 import { eventToFeature } from "@/lib/events";
 import styles from "./page.module.css";
 
@@ -106,9 +106,7 @@ export default function Home() {
 
       <Section id="partners">
         <p className={styles.partnerLabel}>{home.partners.title}</p>
-        <Suspense fallback={<LogoRow items={home.partners.items} />}>
-          <Partners />
-        </Suspense>
+        <LogoRow items={home.partners.items} />
       </Section>
 
       <Section tone="mist" id="newsletter">
@@ -136,31 +134,4 @@ export async function UpcomingEvents() {
   const events = await listUpcomingEvents(5);
   const cards = events ? events.data.map(eventToFeature) : home.upcoming.events;
   return <EventGrid events={cards} />;
-}
-
-export async function Partners() {
-  await connection();
-  const partners = await listPartners();
-  const logos: Logo[] = partners
-    ? [...partners]
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .flatMap((partner) => {
-          const src = partner.logo?.url;
-          if (!src) return [];
-          return [
-            {
-              name: partner.name,
-              src,
-              href: partner.url,
-              remote: true,
-            },
-          ];
-        })
-    : home.partners.items;
-
-  if (logos.length === 0) {
-    return <p>Partner logos will appear here.</p>;
-  }
-
-  return <LogoRow items={logos} />;
 }

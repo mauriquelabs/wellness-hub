@@ -7,13 +7,11 @@ import {
   eventRead,
   listingRead,
   paidEvent,
-  partnerRead,
   planRead,
 } from "@/test/fixtures";
 
 vi.mock("@/lib/api/catalogue", () => ({
   listUpcomingEvents: vi.fn(),
-  listPartners: vi.fn(),
   listEvents: vi.fn(),
   getEvent: vi.fn(),
   listCategories: vi.fn(),
@@ -37,7 +35,7 @@ vi.mock("@/components/home/NewsletterForm", () => ({
 }));
 
 import * as catalogue from "@/lib/api/catalogue";
-import Home, { EventGrid, Partners, UpcomingEvents } from "./page";
+import Home, { EventGrid, UpcomingEvents } from "./page";
 import EventsPage, { EventsResults } from "./events/page";
 import EventDetailPage, {
   EventDetail,
@@ -75,6 +73,7 @@ describe("pages", () => {
   it("home shell and catalogue sections", async () => {
     render(<Home />);
     expect(screen.getByText("Newsletter form")).toBeInTheDocument();
+    expect(screen.getByAltText("Shop Local Love Local")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "OUR THREE COMMUNITY PILLARS" }),
     ).toBeInTheDocument();
@@ -138,23 +137,6 @@ describe("pages", () => {
     expect(rows[1]?.className).toMatch(/reverse/);
     expect(rows[0]?.querySelector("img")).toHaveAttribute("alt", "Sea swim");
     expect(screen.getByText("Sat, Dec 12 | Shoreline Studio")).toBeInTheDocument();
-    cleanup();
-
-    mocked.listPartners.mockResolvedValue(null);
-    render(await Partners());
-    cleanup();
-
-    mocked.listPartners.mockResolvedValue([
-      { ...partnerRead, logo: null },
-      partnerRead,
-    ]);
-    render(await Partners());
-    expect(screen.getByAltText("Irish Times")).toBeInTheDocument();
-    cleanup();
-
-    mocked.listPartners.mockResolvedValue([]);
-    render(await Partners());
-    expect(screen.getByText(/Partner logos will appear/i)).toBeInTheDocument();
   });
 
   it("events list branches", async () => {

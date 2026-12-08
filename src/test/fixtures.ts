@@ -4,7 +4,6 @@ import type {
   EventRead,
   ListingRead,
   MediaRead,
-  PartnerRead,
   PlanRead,
   TicketTypeRead,
 } from "@/lib/api/types";
@@ -154,24 +153,6 @@ export const planRead: PlanRead = {
   status: "published",
   published_at: stamp,
   entitlements: [],
-  created_at: stamp,
-  updated_at: stamp,
-};
-
-export const partnerRead: PartnerRead = {
-  id: "partner-1",
-  name: "Irish Times",
-  logo_media_id: "logo-1",
-  logo: {
-    ...media,
-    id: "logo-1",
-    url: "https://cdn.example.com/logo.svg",
-    alt: "Irish Times",
-  },
-  url: "https://example.com",
-  sort_order: 2,
-  status: "published",
-  published_at: stamp,
   created_at: stamp,
   updated_at: stamp,
 };
