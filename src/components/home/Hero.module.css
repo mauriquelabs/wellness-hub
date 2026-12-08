@@ -1,9 +1,9 @@
 .hero {
   /*
-   * Fill the leftover viewport under the sticky header.
-   * --app-height is set from visualViewport (see ViewportHeight);
-   * svh/lvh are SSR / no-JS fallbacks. Prefer the larger fallback so
-   * iOS Safari chrome cannot leave a strip of the next section visible.
+   * Desktop: leftover viewport under the sticky header.
+   * Mobile overrides below — iOS Safari's floating chrome means
+   * "viewport − header" still peeks the next section, so phones use
+   * the full layout height (see ViewportHeight / --app-height).
    */
   --hero-height: calc(100svh - var(--header-height));
   --hero-height: calc(100lvh - var(--header-height));
@@ -114,6 +114,19 @@
 }
 
 @media (max-width: 720px) {
+  /*
+   * Full layout viewport — do not subtract the header. Header still
+   * occupies flow above the hero, so first paint is taller than the
+   * screen and “Coming Up Next” cannot sit under the iOS Safari bar.
+   */
+  .hero {
+    --hero-height: 100svh;
+    --hero-height: 100lvh;
+    --hero-height: var(--app-height, 100lvh);
+    min-height: var(--hero-height);
+    height: var(--hero-height);
+  }
+
   .content {
     width: min(100% - 2rem, 96rem);
     justify-content: center;

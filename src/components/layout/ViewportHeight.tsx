@@ -2,16 +2,48 @@
 
 import { useEffect } from "react";
 
+const SYNC_SCRIPT = `
+(function () {
+  function syncAppHeight() {
+    var visual = window.visualViewport ? window.visualViewport.height : 0;
+    // Prefer the larger value: on iOS Safari, visualViewport is the area
+    // above the floating chrome while layout/innerHeight is taller. Using
+    // only visualViewport leaves the next section peeking under the bar.
+    var height = Math.max(window.innerHeight || 0, visual || 0);
+    if (!height) return;
+    document.documentElement.style.setProperty(
+      "--app-height",
+      Math.round(height) + "px"
+    );
+  }
+  syncAppHeight();
+  window.addEventListener("resize", syncAppHeight);
+  window.addEventListener("orientationchange", syncAppHeight);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncAppHeight);
+  }
+})();
+`;
+
+/** Inline bootstrap so --app-height exists before first paint. */
+export function ViewportHeightScript() {
+  return (
+    <script
+      // Runs before hydration; keep this a plain IIFE string.
+      dangerouslySetInnerHTML={{ __html: SYNC_SCRIPT }}
+    />
+  );
+}
+
 /**
- * Publishes the real visible viewport height as --app-height.
- * iOS Safari's svh/dvh units often leave a strip of the next section
- * visible under the browser chrome; visualViewport matches what the
- * user actually sees.
+ * Keeps --app-height in sync after hydration (orientation, chrome show/hide).
  */
 export function ViewportHeight() {
   useEffect(() => {
     const sync = () => {
-      const height = window.visualViewport?.height ?? window.innerHeight;
+      const visual = window.visualViewport?.height ?? 0;
+      const height = Math.max(window.innerHeight || 0, visual);
+      if (!height) return;
       document.documentElement.style.setProperty(
         "--app-height",
         `${Math.round(height)}px`,
@@ -20,13 +52,13 @@ export function ViewportHeight() {
 
     sync();
     window.addEventListener("resize", sync);
+    window.addEventListener("orientationchange", sync);
     window.visualViewport?.addEventListener("resize", sync);
-    window.visualViewport?.addEventListener("scroll", sync);
 
     return () => {
       window.removeEventListener("resize", sync);
+      window.removeEventListener("orientationchange", sync);
       window.visualViewport?.removeEventListener("resize", sync);
-      window.visualViewport?.removeEventListener("scroll", sync);
     };
   }, []);
 
