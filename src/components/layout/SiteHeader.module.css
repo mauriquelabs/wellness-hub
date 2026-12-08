@@ -2,6 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  box-sizing: border-box;
+  height: var(--header-height);
   min-height: var(--header-height);
   background: var(--color-paper);
   border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
@@ -9,8 +11,10 @@
 
 .inner {
   position: relative;
+  box-sizing: border-box;
   width: min(100% - 2rem, var(--width-wide));
-  min-height: var(--header-height);
+  height: 100%;
+  min-height: 100%;
   margin-inline: auto;
   display: flex;
   align-items: center;
