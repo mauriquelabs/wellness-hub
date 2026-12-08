@@ -18,7 +18,6 @@ export default function Home() {
   return (
     <main>
       <Hero
-        brand={site.name}
         lines={home.heroLines}
         lede={home.heroLede}
         imageSrc={home.heroImage.src}

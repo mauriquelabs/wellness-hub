@@ -3,10 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Hero } from "./Hero";
 
 describe("Hero", () => {
-  it("renders brand, headline lines, and CTAs", () => {
+  it("renders headline lines and CTAs", () => {
     render(
       <Hero
-        brand="Greystones & Beyond"
         lines={["People", "Places"]}
         lede="By the sea."
         imageSrc="/home/hero.jpg"
@@ -19,7 +18,7 @@ describe("Hero", () => {
       />,
     );
 
-    expect(screen.getByText("Greystones & Beyond")).toBeInTheDocument();
+    expect(screen.queryByText("Greystones & Beyond")).not.toBeInTheDocument();
     expect(screen.getByRole("heading")).toHaveTextContent("PeoplePlaces");
     expect(screen.getByText("By the sea.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Book" })).toHaveAttribute(
