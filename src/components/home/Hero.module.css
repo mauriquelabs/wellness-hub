@@ -1,6 +1,13 @@
 .hero {
-  /* Stable first paint; dvh upgrades where supported so iOS chrome doesn't leave a gap. */
+  /*
+   * Fill the leftover viewport under the sticky header.
+   * --app-height is set from visualViewport (see ViewportHeight);
+   * svh/lvh are SSR / no-JS fallbacks. Prefer the larger fallback so
+   * iOS Safari chrome cannot leave a strip of the next section visible.
+   */
   --hero-height: calc(100svh - var(--header-height));
+  --hero-height: calc(100lvh - var(--header-height));
+  --hero-height: calc(var(--app-height, 100lvh) - var(--header-height));
   position: relative;
   display: grid;
   min-height: var(--hero-height);
@@ -8,12 +15,6 @@
   color: var(--color-paper);
   overflow: hidden;
   isolation: isolate;
-}
-
-@supports (height: 100dvh) {
-  .hero {
-    --hero-height: calc(100dvh - var(--header-height));
-  }
 }
 
 .media {
@@ -96,6 +97,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+.footer {
+  display: grid;
+  gap: 0;
 }
 
 .credit {
