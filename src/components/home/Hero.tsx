@@ -42,25 +42,27 @@ export function Hero({
       </div>
       <div className={styles.shade} />
       <div className={styles.content}>
-        <div className={styles.intro}>
-          <p className={styles.brand}>{brand}</p>
-          <h1 className={styles.stack}>
-            {lines.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </h1>
-          <p className={styles.lede}>{lede}</p>
-        </div>
-        <div className={styles.footer}>
-          <div className={styles.rule} />
-          <div className={styles.actions}>
-            <Button href={bookHref}>{bookCta}</Button>
-            <Button href={appHref} external variant="light">
-              {appCta}
-            </Button>
+        <div className={styles.main}>
+          <div className={styles.intro}>
+            <p className={styles.brand}>{brand}</p>
+            <h1 className={styles.stack}>
+              {lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </h1>
+            <p className={styles.lede}>{lede}</p>
           </div>
-          <p className={styles.credit}>{photoCredit}</p>
+          <div className={styles.ctaBlock}>
+            <div className={styles.rule} />
+            <div className={styles.actions}>
+              <Button href={bookHref}>{bookCta}</Button>
+              <Button href={appHref} external variant="light">
+                {appCta}
+              </Button>
+            </div>
+          </div>
         </div>
+        <p className={styles.credit}>{photoCredit}</p>
       </div>
     </section>
   );

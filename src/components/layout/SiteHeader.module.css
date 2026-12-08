@@ -30,12 +30,24 @@
 @media (max-width: 80rem) {
   .inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-sm);
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    gap: 0;
   }
 
   .brand {
-    width: 100%;
-    min-width: 0;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: max-content;
+    max-width: calc(100% - 6rem);
+    justify-self: center;
+    z-index: 1;
+  }
+
+  .inner > :last-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    z-index: 2;
   }
 }

@@ -47,6 +47,15 @@
   padding: clamp(1.75rem, 7vh, 4.5rem) 0 clamp(1.5rem, 5vh, 2.75rem);
 }
 
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  flex: 1;
+  min-height: 0;
+}
+
 .intro {
   display: grid;
   gap: var(--space-lg);
@@ -101,7 +110,7 @@
   animation: riseIn 900ms var(--ease-out) 280ms both;
 }
 
-.footer {
+.ctaBlock {
   animation: riseIn 900ms var(--ease-out) 360ms both;
 }
 
@@ -119,7 +128,6 @@
 }
 
 .credit {
-  margin-top: var(--space-md);
   font-family: var(--font-label);
   font-size: 0.8rem;
   letter-spacing: 0.14em;
@@ -152,14 +160,20 @@
 @media (max-width: 720px) {
   .hero,
   .content {
-    /* Shorter than full viewport so copy + CTAs sit as one cluster over the photo. */
-    min-height: calc(100svh - var(--header-height) - 4.5rem);
+    min-height: calc(100svh - var(--header-height));
   }
 
   .content {
-    justify-content: flex-end;
+    justify-content: center;
+    gap: 0;
+    padding: 1.5rem 0 3.25rem;
+  }
+
+  .main {
+    flex: 0 1 auto;
+    justify-content: center;
     gap: var(--space-lg);
-    padding: 1.35rem 0 1.5rem;
+    width: 100%;
   }
 
   .intro {
@@ -196,7 +210,10 @@
   }
 
   .credit {
-    margin-top: var(--space-sm);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1rem;
   }
 }
 
@@ -208,7 +225,7 @@
 
   .intro,
   .lede,
-  .footer,
+  .ctaBlock,
   .stack span {
     animation: none;
   }

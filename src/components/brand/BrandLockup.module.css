@@ -22,7 +22,9 @@
 
 @media (max-width: 80rem) {
   .lockup {
-    width: 100%;
+    width: max-content;
+    max-width: 100%;
+    justify-content: center;
   }
 
   .lotus {
