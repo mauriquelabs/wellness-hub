@@ -44,7 +44,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           brand={site.name}
           lotusSrc={site.lotus}
           wordmarkSrc={site.wordmark}
-          lifestyleSrc={site.lifestyleMark}
           items={site.nav}
         />
         {children}

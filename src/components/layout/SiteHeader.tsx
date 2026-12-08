@@ -9,13 +9,11 @@ export function SiteHeader({
   brand,
   lotusSrc,
   wordmarkSrc,
-  lifestyleSrc,
   items,
 }: {
   brand: string;
   lotusSrc: string;
   wordmarkSrc: string;
-  lifestyleSrc: string;
   items: NavItem[];
 }) {
   return (
@@ -26,7 +24,6 @@ export function SiteHeader({
             name={brand}
             lotusSrc={lotusSrc}
             wordmarkSrc={wordmarkSrc}
-            lifestyleSrc={lifestyleSrc}
           />
         </Link>
         <Suspense fallback={<SiteNavFallback items={items} />}>

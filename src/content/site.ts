@@ -8,9 +8,6 @@ export const site = {
   name: "Greystones & Beyond",
   lotus: "/brand/lotus.svg",
   wordmark: "/brand/wordmark.svg",
-  lifestyleMark: "/brand/lifestyle.svg",
-  lifestyle:
-    "A lifestyle inspired by Greystones. People. Places & Wellbeing.",
   organisation: "The Wellness Hub",
   tagline: "Built on Connection. Powered by Community.",
   locale: "Greystones, Co. Wicklow",

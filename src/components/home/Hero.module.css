@@ -150,21 +150,53 @@
 }
 
 @media (max-width: 720px) {
+  .hero,
+  .content {
+    /* Shorter than full viewport so copy + CTAs sit as one cluster over the photo. */
+    min-height: calc(100svh - var(--header-height) - 4.5rem);
+  }
+
+  .content {
+    justify-content: flex-end;
+    gap: var(--space-lg);
+    padding: 1.35rem 0 1.5rem;
+  }
+
   .intro {
     max-width: none;
+    gap: var(--space-md);
   }
 
   .stack {
-    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    font-size: clamp(2.65rem, 12.5vw, 4.25rem);
+  }
+
+  .lede {
+    max-width: 34ch;
+    font-size: clamp(1.05rem, 4.2vw, 1.2rem);
   }
 
   .photo {
     object-position: 62% 35%;
   }
 
+  .rule {
+    width: 4.5rem;
+    margin-bottom: var(--space-sm);
+  }
+
   .actions {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .actions > * {
+    width: 100%;
+  }
+
+  .credit {
+    margin-top: var(--space-sm);
   }
 }
 
