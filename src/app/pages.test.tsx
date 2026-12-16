@@ -35,7 +35,7 @@ vi.mock("@/components/home/NewsletterForm", () => ({
 }));
 
 import * as catalogue from "@/lib/api/catalogue";
-import Home, { EventGrid, UpcomingEvents } from "./page";
+import Home from "./page";
 import EventsPage, { EventsResults } from "./events/page";
 import EventDetailPage, {
   EventDetail,
@@ -46,7 +46,11 @@ import ListingDetailPage, {
   ListingDetail,
   generateMetadata as listingMeta,
 } from "./directory/[slug]/page";
-import MagazinePage, { MagazineResults } from "./magazine/page";
+import MagazinePage from "./magazine/page";
+import MagazineIssuePage, {
+  generateMetadata as issueMeta,
+  generateStaticParams as issueStaticParams,
+} from "./magazine/issues/[slug]/page";
 import ArticleDetailPage, {
   ArticleDetail,
   generateMetadata as articleMeta,
@@ -70,81 +74,22 @@ describe("pages", () => {
     cleanup();
   });
 
-  it("home shell and catalogue sections", async () => {
+  it("home shell focuses on the magazine", () => {
     render(<Home />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Greystones& Beyond",
+    );
+    expect(screen.getByRole("link", { name: "Read Issue 4" })).toHaveAttribute(
+      "href",
+      "/magazine",
+    );
+    expect(screen.getByRole("link", { name: "Past editions" })).toHaveAttribute(
+      "href",
+      "/magazine#archive",
+    );
+    expect(screen.getByRole("heading", { name: "Browse past editions" })).toBeInTheDocument();
     expect(screen.getByText("Newsletter form")).toBeInTheDocument();
-    expect(screen.getByAltText("Shop Local Love Local")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "OUR THREE COMMUNITY PILLARS" }),
-    ).toBeInTheDocument();
-    const way = screen.getByRole("link", { name: /THE GREYSTONES WAY/ });
-    expect(way).toHaveAttribute(
-      "href",
-      "https://www.thewellnesshubireland.com/_files/ugd/e633ea_cb3dc92609ed45e3aa58097154fecba0.pdf",
-    );
-    expect(way).toHaveAttribute("target", "_blank");
-    expect(
-      screen.getByRole("link", { name: /GREYSTONES & BEYOND MAGAZINE/ }),
-    ).toHaveAttribute("href", "/magazine");
-    expect(screen.getByRole("link", { name: /THE WELLNESS HUB/ })).toHaveAttribute(
-      "href",
-      "/book",
-    );
-
-    mocked.listUpcomingEvents.mockResolvedValue(null);
-    render(await UpcomingEvents());
-    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
-    cleanup();
-
-    mocked.listUpcomingEvents.mockResolvedValue({
-      data: [eventRead],
-      meta: { next_cursor: null, has_more: false },
-    });
-    render(await UpcomingEvents());
-    expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
-    expect(screen.getByAltText("Cover")).toBeInTheDocument();
-    cleanup();
-
-    render(<EventGrid events={[]} />);
-    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
-    cleanup();
-
-    render(
-      <EventGrid
-        events={[
-          {
-            title: "Sea Swim",
-            date: "Sat, Dec 12",
-            place: "Shoreline Studio",
-            action: "RSVP",
-            href: "/events/sea-swim",
-            image: { src: "/swim.jpg", alt: "Sea swim" },
-          },
-          {
-            title: "Reformer Pilates",
-            date: "Fri, Feb 12",
-            place: "Repower Pilates",
-            action: "Buy Tickets",
-            href: "/events/pilates",
-            image: { src: "/pilates.jpg", alt: "Reformer" },
-            badge: "Membership Offer",
-          },
-        ]}
-      />,
-    );
-    const rows = screen.getAllByRole("article");
-    expect(rows[0]?.className).not.toMatch(/reverse/);
-    expect(rows[1]?.className).toMatch(/reverse/);
-    expect(rows[0]?.querySelector("img")).toHaveAttribute("alt", "Sea swim");
-    expect(screen.getByText("Sat, Dec 12 | Shoreline Studio")).toBeInTheDocument();
-    cleanup();
-
-    mocked.listUpcomingEvents.mockResolvedValue({
-      data: [],
-      meta: { next_cursor: null, has_more: false },
-    });
-    render(await UpcomingEvents());
-    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("href", "/events");
   });
 
   it("events list branches", async () => {
@@ -342,34 +287,50 @@ describe("pages", () => {
     );
   });
 
-  it("magazine branches", async () => {
-    mocked.listArticles.mockResolvedValueOnce(null);
-    render(await MagazineResults({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByText("Coming next")).toBeInTheDocument();
+  it("magazine flipbook and article branches", async () => {
+    render(<MagazinePage />);
+    expect(screen.getByRole("heading", { name: "Issue 4" })).toBeInTheDocument();
+    expect(screen.getByText(/Flipbook coming soon/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Past editions" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Issue 3/i })).toHaveAttribute(
+      "href",
+      "/magazine/issues/issue-3",
+    );
     cleanup();
 
-    mocked.listArticles.mockResolvedValueOnce({
-      data: [],
-      meta: { next_cursor: null, has_more: false },
-    });
+    expect(issueStaticParams()).toEqual(
+      expect.arrayContaining([{ slug: "issue-4" }, { slug: "issue-1" }]),
+    );
+
+    await expect(
+      issueMeta({
+        params: Promise.resolve({ slug: "issue-3" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).resolves.toMatchObject({ title: expect.stringContaining("Issue 3") });
+
+    await expect(
+      issueMeta({
+        params: Promise.resolve({ slug: "missing" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).resolves.toEqual({ title: expect.any(String) });
+
     render(
-      await MagazineResults({
-        searchParams: Promise.resolve({ tag: "outdoors" }),
+      await MagazineIssuePage({
+        params: Promise.resolve({ slug: "issue-2" }),
+        searchParams: Promise.resolve({}),
       }),
     );
-    expect(screen.getByText(/No magazine stories/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Issue 2" })).toBeInTheDocument();
     cleanup();
 
-    mocked.listArticles.mockResolvedValueOnce({
-      data: [articleRead],
-      meta: { next_cursor: "a2", has_more: true },
-    });
-    render(await MagazineResults({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByRole("link", { name: "More" })).toHaveAttribute(
-      "href",
-      "/magazine?cursor=a2",
-    );
-    cleanup();
+    await expect(
+      MagazineIssuePage({
+        params: Promise.resolve({ slug: "missing" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
 
     mocked.getArticle.mockResolvedValueOnce({ status: "unavailable" });
     await expect(
@@ -437,10 +398,6 @@ describe("pages", () => {
     render(await ArticleDetail({ params: Promise.resolve({ slug: "winter-walks" }) }));
     cleanup();
 
-    render(
-      <MagazinePage params={Promise.resolve({})} searchParams={Promise.resolve({})} />,
-    );
-    cleanup();
     render(
       <ArticleDetailPage
         params={Promise.resolve({ slug: "winter-walks" })}

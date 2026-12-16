@@ -1,17 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { EventFeatures } from "@/components/events/EventFeatures";
 import { Hero } from "@/components/home/Hero";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { Button } from "@/components/ui/Button";
-import { LogoRow } from "@/components/ui/LogoRow";
 import { Section } from "@/components/ui/Section";
-import { home, type HomeEvent } from "@/content/home";
-import { site } from "@/content/site";
-import { listUpcomingEvents } from "@/lib/api/catalogue";
-import { eventToFeature } from "@/lib/events";
+import { home } from "@/content/home";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -23,92 +15,24 @@ export default function Home() {
         imageSrc={home.heroImage.src}
         imageAlt={home.heroImage.alt}
         photoCredit={home.photoCredit}
-        appCta={home.appCta}
-        appHref={site.appUrl}
-        bookCta={home.bookCta}
-        bookHref={home.bookHref}
+        primaryCta={home.primaryCta}
+        primaryHref={home.primaryHref}
+        secondaryCta={home.secondaryCta}
+        secondaryHref={home.secondaryHref}
+        secondaryExternal={home.secondaryExternal}
       />
 
-      <Section id="coming-up">
-        <div className={styles.sectionHead}>
-          <h2>{home.upcoming.title}</h2>
-        </div>
-        <Suspense fallback={<p>Loading upcoming events…</p>}>
-          <UpcomingEvents />
-        </Suspense>
-      </Section>
-
-      <Section tone="paper" id="pillars" className={styles.pillarsSection} wide>
-        <div className={styles.pillarHead}>
-          <h2>{home.pillars.title}</h2>
-        </div>
-        <div className={styles.pillarGrid}>
-          {home.pillars.items.map((pillar) => {
-            const card = (
-              <>
-                <div className={styles.pillarPhotoWrap}>
-                  <Image
-                    className={styles.pillarPhoto}
-                    src={pillar.image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 720px) 100vw, (max-width: 960px) 50vw, 33vw"
-                  />
-                </div>
-                <div className={styles.pillarCopy}>
-                  <p className={styles.pillarName}>{pillar.name}</p>
-                  <p>{pillar.text}</p>
-                </div>
-              </>
-            );
-
-            if (pillar.external) {
-              return (
-                <a
-                  className={styles.pillar}
-                  href={pillar.href}
-                  key={pillar.name}
-                  rel="noreferrer noopener"
-                  target="_blank"
-                >
-                  {card}
-                </a>
-              );
-            }
-
-            return (
-              <Link className={styles.pillar} href={pillar.href} key={pillar.name}>
-                {card}
-              </Link>
-            );
-          })}
+      <Section id="archive-teaser" tone="mist">
+        <div className={styles.archiveTeaser}>
+          <div>
+            <h2>{home.archive.title}</h2>
+            <p>{home.archive.body}</p>
+          </div>
+          <Button href={home.archive.href}>{home.archive.cta}</Button>
         </div>
       </Section>
 
-      <section className={styles.joinSection} id="join" aria-labelledby="join-title">
-        <Image
-          className={styles.joinPhoto}
-          src={home.join.image}
-          alt=""
-          fill
-          sizes="100vw"
-        />
-        <div className={styles.joinShade} />
-        <div className={styles.join}>
-          <h2 id="join-title">{home.join.title}</h2>
-          <p>{home.join.body}</p>
-          <Button href={home.join.href} variant="light">
-            {home.join.cta}
-          </Button>
-        </div>
-      </section>
-
-      <Section id="partners">
-        <p className={styles.partnerLabel}>{home.partners.title}</p>
-        <LogoRow items={home.partners.items} />
-      </Section>
-
-      <Section tone="mist" id="newsletter">
+      <Section id="newsletter">
         <NewsletterForm
           title={home.newsletter.title}
           body={home.newsletter.body}
@@ -116,22 +40,15 @@ export default function Home() {
           success={home.newsletter.success}
         />
       </Section>
+
+      <p className={styles.skipNote}>
+        Looking for events or the directory?{" "}
+        <Link href="/events">Events</Link>
+        {" · "}
+        <Link href="/directory">Directory</Link>
+        {" · "}
+        <Link href="/pass">Pass</Link>
+      </p>
     </main>
   );
-}
-
-export function EventGrid({ events }: { events: readonly HomeEvent[] }) {
-  if (events.length === 0) {
-    return <p>No upcoming events just now.</p>;
-  }
-
-  return <EventFeatures events={events} />;
-}
-
-export async function UpcomingEvents() {
-  await connection();
-  const events = await listUpcomingEvents(5);
-  // Only show published API events — never invent a calendar from static copy.
-  const cards = events?.data.map(eventToFeature) ?? [];
-  return <EventGrid events={cards} />;
 }

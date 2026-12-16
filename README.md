@@ -1,6 +1,10 @@
 # Greystones & Beyond
 
-Public site for Greystones & Beyond. See `AGENTS.md` for product scope and conventions. The B1–B3 API contract is [`docs/openapi.yaml`](docs/openapi.yaml); domain notes are in [`docs/backend/spec.md`](docs/backend/spec.md).
+Public site for **Greystones & Beyond Magazine** (first soft launch). Home and `/magazine` centre on the Flipsnack flipbook reader; past editions live under `/magazine/issues/[slug]`. Catalogue routes (`/events`, `/directory`, `/pass`, …) remain available by URL but are out of the primary nav.
+
+Flipsnack embeds are configured in [`src/content/magazine.ts`](src/content/magazine.ts) — set each issue’s `embedSrc` (iframe `src` from Share → Embed) when the client provides it. Until then the reader shows an on-page placeholder.
+
+See `AGENTS.md` for framework conventions. The B1–B3 API contract is [`docs/openapi.yaml`](docs/openapi.yaml); domain notes are in [`docs/backend/spec.md`](docs/backend/spec.md).
 
 ```bash
 npm run dev
