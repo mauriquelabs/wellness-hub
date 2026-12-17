@@ -8,22 +8,20 @@ export function Hero({
   imageSrc,
   imageAlt,
   photoCredit,
-  primaryCta,
-  primaryHref,
-  secondaryCta,
-  secondaryHref,
-  secondaryExternal = false,
+  appCta,
+  appHref,
+  bookCta,
+  bookHref,
 }: {
   lines: string[];
   lede: string;
   imageSrc: string;
   imageAlt: string;
   photoCredit: string;
-  primaryCta: string;
-  primaryHref: string;
-  secondaryCta?: string;
-  secondaryHref?: string;
-  secondaryExternal?: boolean;
+  appCta: string;
+  appHref: string;
+  bookCta: string;
+  bookHref: string;
 }) {
   return (
     <section className={styles.hero} aria-label={imageAlt}>
@@ -50,16 +48,10 @@ export function Hero({
         <div className={styles.footer}>
           <div className={styles.rule} />
           <div className={styles.actions}>
-            <Button href={primaryHref}>{primaryCta}</Button>
-            {secondaryCta && secondaryHref ? (
-              <Button
-                href={secondaryHref}
-                external={secondaryExternal}
-                variant="light"
-              >
-                {secondaryCta}
-              </Button>
-            ) : null}
+            <Button href={bookHref}>{bookCta}</Button>
+            <Button href={appHref} external variant="light">
+              {appCta}
+            </Button>
           </div>
           <p className={styles.credit}>{photoCredit}</p>
         </div>

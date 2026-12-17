@@ -35,7 +35,7 @@ vi.mock("@/components/home/NewsletterForm", () => ({
 }));
 
 import * as catalogue from "@/lib/api/catalogue";
-import Home from "./page";
+import Home, { EventGrid, UpcomingEvents } from "./page";
 import EventsPage, { EventsResults } from "./events/page";
 import EventDetailPage, {
   EventDetail,
@@ -74,22 +74,81 @@ describe("pages", () => {
     cleanup();
   });
 
-  it("home shell focuses on the magazine", () => {
+  it("home shell and catalogue sections", async () => {
     render(<Home />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Greystones& Beyond",
-    );
-    expect(screen.getByRole("link", { name: "Read Issue 4" })).toHaveAttribute(
-      "href",
-      "/magazine",
-    );
-    expect(screen.getByRole("link", { name: "Past editions" })).toHaveAttribute(
-      "href",
-      "/magazine#archive",
-    );
-    expect(screen.getByRole("heading", { name: "Browse past editions" })).toBeInTheDocument();
     expect(screen.getByText("Newsletter form")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("href", "/events");
+    expect(screen.getByAltText("Shop Local Love Local")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "OUR THREE COMMUNITY PILLARS" }),
+    ).toBeInTheDocument();
+    const way = screen.getByRole("link", { name: /THE GREYSTONES WAY/ });
+    expect(way).toHaveAttribute(
+      "href",
+      "https://www.thewellnesshubireland.com/_files/ugd/e633ea_cb3dc92609ed45e3aa58097154fecba0.pdf",
+    );
+    expect(way).toHaveAttribute("target", "_blank");
+    expect(
+      screen.getByRole("link", { name: /GREYSTONES & BEYOND MAGAZINE/ }),
+    ).toHaveAttribute("href", "/magazine");
+    expect(screen.getByRole("link", { name: /THE WELLNESS HUB/ })).toHaveAttribute(
+      "href",
+      "/book",
+    );
+
+    mocked.listUpcomingEvents.mockResolvedValue(null);
+    render(await UpcomingEvents());
+    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
+    cleanup();
+
+    mocked.listUpcomingEvents.mockResolvedValue({
+      data: [eventRead],
+      meta: { next_cursor: null, has_more: false },
+    });
+    render(await UpcomingEvents());
+    expect(screen.getByRole("link", { name: "Festive Pilates" })).toBeInTheDocument();
+    expect(screen.getByAltText("Cover")).toBeInTheDocument();
+    cleanup();
+
+    render(<EventGrid events={[]} />);
+    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
+    cleanup();
+
+    render(
+      <EventGrid
+        events={[
+          {
+            title: "Sea Swim",
+            date: "Sat, Dec 12",
+            place: "Shoreline Studio",
+            action: "RSVP",
+            href: "/events/sea-swim",
+            image: { src: "/swim.jpg", alt: "Sea swim" },
+          },
+          {
+            title: "Reformer Pilates",
+            date: "Fri, Feb 12",
+            place: "Repower Pilates",
+            action: "Buy Tickets",
+            href: "/events/pilates",
+            image: { src: "/pilates.jpg", alt: "Reformer" },
+            badge: "Membership Offer",
+          },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole("article");
+    expect(rows[0]?.className).not.toMatch(/reverse/);
+    expect(rows[1]?.className).toMatch(/reverse/);
+    expect(rows[0]?.querySelector("img")).toHaveAttribute("alt", "Sea swim");
+    expect(screen.getByText("Sat, Dec 12 | Shoreline Studio")).toBeInTheDocument();
+    cleanup();
+
+    mocked.listUpcomingEvents.mockResolvedValue({
+      data: [],
+      meta: { next_cursor: null, has_more: false },
+    });
+    render(await UpcomingEvents());
+    expect(screen.getByText(/No upcoming events/i)).toBeInTheDocument();
   });
 
   it("events list branches", async () => {
@@ -289,6 +348,7 @@ describe("pages", () => {
 
   it("magazine flipbook and article branches", async () => {
     render(<MagazinePage />);
+    expect(screen.getByRole("heading", { name: "Our Magazine" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Issue 4" })).toBeInTheDocument();
     expect(screen.getByText(/Flipbook coming soon/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Past editions" })).toBeInTheDocument();
@@ -323,6 +383,10 @@ describe("pages", () => {
       }),
     );
     expect(screen.getByRole("heading", { name: "Issue 2" })).toBeInTheDocument();
+    expect(screen.getByTitle(/Issue 2/i)).toHaveAttribute(
+      "src",
+      expect.stringContaining("player.flipsnack.com"),
+    );
     cleanup();
 
     await expect(

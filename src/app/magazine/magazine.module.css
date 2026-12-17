@@ -38,8 +38,45 @@
 
 .lede {
   margin: 0;
+  max-width: 42rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--color-olive-deep);
+}
+
+.featured {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.issueHead {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.issueTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.issueSeason {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-olive-deep);
+}
+
+.issueLede {
+  margin: 0;
   max-width: 36rem;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   line-height: 1.45;
   color: var(--color-olive-deep);
 }

@@ -2,20 +2,23 @@ import { describe, expect, it } from "vitest";
 import { site } from "./site";
 import { home } from "./home";
 
-describe("magazine-first soft-launch navigation", () => {
-  it("keeps catalogue and commerce routes out of primary nav", () => {
+describe("soft-launch navigation", () => {
+  it("hides bookings and commerce routes from primary nav", () => {
     const hrefs = site.nav.map((item) => item.href);
     expect(hrefs).not.toContain("/book");
     expect(hrefs).not.toContain("/shop");
     expect(hrefs).not.toContain("/gift-card");
-    expect(hrefs).not.toContain("/events");
-    expect(hrefs).not.toContain("/directory");
-    expect(hrefs).not.toContain("/pass");
-    expect(hrefs).toEqual(["/", "/magazine", "/contact"]);
+    expect(hrefs).toEqual([
+      "/",
+      "/events",
+      "/pass",
+      "/magazine",
+      "/directory",
+      "/contact",
+    ]);
   });
 
-  it("points the home primary CTA at the magazine", () => {
-    expect(home.primaryHref).toBe("/magazine");
-    expect(home.bookHref).toBe("/magazine");
+  it("points the home primary CTA at events", () => {
+    expect(home.bookHref).toBe("/events");
   });
 });

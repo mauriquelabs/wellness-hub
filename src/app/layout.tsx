@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Greystones & Beyond Magazine — read the latest edition online.",
+    "A lifestyle inspired by Greystones. People, places and wellbeing.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

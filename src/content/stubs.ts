@@ -21,7 +21,7 @@ export const stubs = {
   },
   magazine: {
     title: "Magazine",
-    lede: "Greystones & Beyond Magazine — flip through each edition on the site.",
+    lede: "Greystones & Beyond Magazine — seasonal stories of wellbeing and lifestyle.",
   },
   directory: {
     title: "Directory",

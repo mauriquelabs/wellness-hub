@@ -19,10 +19,13 @@ export const site = {
     instagram: "https://www.instagram.com/",
     facebook: "https://www.facebook.com/",
   },
-  // Magazine-first soft launch: keep the catalogue routes live but out of nav.
+  // Soft-launch nav: hide Book / Shop / Gift Card until B4/B7.
   nav: [
     { href: "/", label: "Home" },
+    { href: "/events", label: "Events" },
+    { href: "/pass", label: "Greystones & Beyond Pass" },
     { href: "/magazine", label: "Magazine" },
+    { href: "/directory", label: "Directory" },
     { href: "/contact", label: "Contact Us" },
   ] satisfies NavItem[],
 };
