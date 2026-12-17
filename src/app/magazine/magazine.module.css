@@ -1,0 +1,82 @@
+.wrap {
+  padding-block: var(--space-3xl) var(--space-2xl);
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 40rem;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-olive-deep);
+}
+
+.kicker a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 50%, transparent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 35, "opsz" 72;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 42rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--color-olive-deep);
+}
+
+.featured {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.issueHead {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.issueTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.issueSeason {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-olive-deep);
+}
+
+.issueLede {
+  margin: 0;
+  max-width: 36rem;
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--color-olive-deep);
+}

@@ -2,6 +2,8 @@
 
 Public site for Greystones & Beyond. See `AGENTS.md` for product scope and conventions. The B1–B3 API contract is [`docs/openapi.yaml`](docs/openapi.yaml); domain notes are in [`docs/backend/spec.md`](docs/backend/spec.md).
 
+`/magazine` hosts the Flipsnack flipbook reader (Issues 1–3 wired from the live Wix magazine page; Issue 4 awaits the client embed). Edition config lives in [`src/content/magazine.ts`](src/content/magazine.ts).
+
 ```bash
 npm run dev
 ```

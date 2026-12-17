@@ -46,7 +46,11 @@ import ListingDetailPage, {
   ListingDetail,
   generateMetadata as listingMeta,
 } from "./directory/[slug]/page";
-import MagazinePage, { MagazineResults } from "./magazine/page";
+import MagazinePage from "./magazine/page";
+import MagazineIssuePage, {
+  generateMetadata as issueMeta,
+  generateStaticParams as issueStaticParams,
+} from "./magazine/issues/[slug]/page";
 import ArticleDetailPage, {
   ArticleDetail,
   generateMetadata as articleMeta,
@@ -342,34 +346,55 @@ describe("pages", () => {
     );
   });
 
-  it("magazine branches", async () => {
-    mocked.listArticles.mockResolvedValueOnce(null);
-    render(await MagazineResults({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByText("Coming next")).toBeInTheDocument();
+  it("magazine flipbook and article branches", async () => {
+    render(<MagazinePage />);
+    expect(screen.getByRole("heading", { name: "Our Magazine" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Issue 4" })).toBeInTheDocument();
+    expect(screen.getByText(/Flipbook coming soon/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Past editions" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Issue 3/i })).toHaveAttribute(
+      "href",
+      "/magazine/issues/issue-3",
+    );
     cleanup();
 
-    mocked.listArticles.mockResolvedValueOnce({
-      data: [],
-      meta: { next_cursor: null, has_more: false },
-    });
+    expect(issueStaticParams()).toEqual(
+      expect.arrayContaining([{ slug: "issue-4" }, { slug: "issue-1" }]),
+    );
+
+    await expect(
+      issueMeta({
+        params: Promise.resolve({ slug: "issue-3" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).resolves.toMatchObject({ title: expect.stringContaining("Issue 3") });
+
+    await expect(
+      issueMeta({
+        params: Promise.resolve({ slug: "missing" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).resolves.toEqual({ title: expect.any(String) });
+
     render(
-      await MagazineResults({
-        searchParams: Promise.resolve({ tag: "outdoors" }),
+      await MagazineIssuePage({
+        params: Promise.resolve({ slug: "issue-2" }),
+        searchParams: Promise.resolve({}),
       }),
     );
-    expect(screen.getByText(/No magazine stories/i)).toBeInTheDocument();
-    cleanup();
-
-    mocked.listArticles.mockResolvedValueOnce({
-      data: [articleRead],
-      meta: { next_cursor: "a2", has_more: true },
-    });
-    render(await MagazineResults({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByRole("link", { name: "More" })).toHaveAttribute(
-      "href",
-      "/magazine?cursor=a2",
+    expect(screen.getByRole("heading", { name: "Issue 2" })).toBeInTheDocument();
+    expect(screen.getByTitle(/Issue 2/i)).toHaveAttribute(
+      "src",
+      expect.stringContaining("player.flipsnack.com"),
     );
     cleanup();
+
+    await expect(
+      MagazineIssuePage({
+        params: Promise.resolve({ slug: "missing" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
 
     mocked.getArticle.mockResolvedValueOnce({ status: "unavailable" });
     await expect(
@@ -437,10 +462,6 @@ describe("pages", () => {
     render(await ArticleDetail({ params: Promise.resolve({ slug: "winter-walks" }) }));
     cleanup();
 
-    render(
-      <MagazinePage params={Promise.resolve({})} searchParams={Promise.resolve({})} />,
-    );
-    cleanup();
     render(
       <ArticleDetailPage
         params={Promise.resolve({ slug: "winter-walks" })}

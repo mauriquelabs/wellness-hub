@@ -1,85 +1,47 @@
-import Link from "next/link";
-import { Suspense } from "react";
-import { FilterBar } from "@/components/catalogue/FilterBar";
+import type { Metadata } from "next";
+import { FlipbookEmbed } from "@/components/magazine/FlipbookEmbed";
+import { IssueArchive } from "@/components/magazine/IssueArchive";
+import { PageShell } from "@/components/layout/PageShell";
 import {
-  CatalogueEmpty,
-  CatalogueMore,
-  CataloguePage,
-} from "@/components/catalogue/CataloguePage";
-import catalogue from "@/components/catalogue/CataloguePage.module.css";
-import { StubPage } from "@/components/ui/StubPage";
-import { stubs } from "@/content/stubs";
-import { listArticles } from "@/lib/api/catalogue";
-import { formatEventDate } from "@/lib/format";
-import { firstParam, hrefWithQuery } from "@/lib/search-params";
+  getCurrentIssue,
+  getPastIssues,
+  magazine,
+} from "@/content/magazine";
+import styles from "./magazine.module.css";
 
-export const metadata = { title: stubs.magazine.title };
+export const metadata: Metadata = {
+  title: magazine.brand,
+  description: magazine.lede,
+};
 
-export default function MagazinePage({
-  searchParams,
-}: PageProps<"/magazine">) {
-  return (
-    <Suspense
-      fallback={<StubPage title={stubs.magazine.title} lede={stubs.magazine.lede} />}
-    >
-      <MagazineResults searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-export async function MagazineResults({
-  searchParams,
-}: {
-  searchParams: PageProps<"/magazine">["searchParams"];
-}) {
-  const params = await searchParams;
-  const tag = firstParam(params.tag);
-  const cursor = firstParam(params.cursor);
-  const result = await listArticles({ tag, cursor, limit: 20 });
-
-  if (!result) {
-    return <StubPage title={stubs.magazine.title} lede={stubs.magazine.lede} />;
-  }
-
-  const tags = [...new Set(result.data.flatMap((article) => article.tags))];
+export default function MagazinePage() {
+  const current = getCurrentIssue();
+  const past = getPastIssues();
 
   return (
-    <CataloguePage title={stubs.magazine.title} lede={stubs.magazine.lede}>
-      {tags.length > 0 || tag ? (
-        <FilterBar
-          path="/magazine"
-          param="tag"
-          current={tag}
-          items={[
-            { label: "All stories" },
-            ...tags.map((item) => ({ value: item, label: item })),
-          ]}
-        />
-      ) : null}
-      {result.data.length === 0 ? (
-        <CatalogueEmpty>No magazine stories are published yet.</CatalogueEmpty>
-      ) : (
-        <div className={catalogue.grid}>
-          {result.data.map((article) => (
-            <article className={catalogue.card} key={article.id}>
-              {article.published_at ? (
-                <p className={catalogue.meta}>{formatEventDate(article.published_at)}</p>
-              ) : null}
-              <h2 className={catalogue.cardTitle}>{article.title}</h2>
-              <p className={catalogue.cardMeta}>{article.author_name}</p>
-              <p>{article.excerpt}</p>
-              <Link className={catalogue.cardAction} href={`/magazine/${article.slug}`}>
-                Read
-              </Link>
-            </article>
-          ))}
+    <main>
+      <PageShell>
+        <div className={styles.wrap}>
+          <header className={styles.header}>
+            <p className={styles.kicker}>{magazine.brand}</p>
+            <h1 className={styles.title}>{magazine.title}</h1>
+            <p className={styles.lede}>{magazine.lede}</p>
+          </header>
+
+          <section className={styles.featured} aria-labelledby="featured-issue">
+            <header className={styles.issueHead}>
+              <h2 id="featured-issue" className={styles.issueTitle}>
+                {current.title}
+              </h2>
+              <p className={styles.issueSeason}>{current.season}</p>
+              <p className={styles.issueLede}>{current.lede}</p>
+            </header>
+            <FlipbookEmbed issue={current} />
+          </section>
+
+          <IssueArchive issues={past} />
         </div>
-      )}
-      {result.meta.has_more && result.meta.next_cursor ? (
-        <CatalogueMore
-          href={hrefWithQuery("/magazine", { tag, cursor: result.meta.next_cursor })}
-        />
-      ) : null}
-    </CataloguePage>
+      </PageShell>
+    </main>
   );
 }
